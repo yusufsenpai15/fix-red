@@ -1,0 +1,35 @@
+UPDATE: PEMBAYARAN MANUAL (QRIS pribadi, bukti TF dari Telegram, ACC lewat WhatsApp)
+
+Isi paket (cuma file yang berubah atau baru, database dan sesi WA lu nggak disentuh):
+  index.js         gateway "manual" dan sambungan ke modul
+  manualpay.js     BARU: alur QRIS manual, terima bukti, kirim ke WA owner dengan tombol ACC/TOLAK
+  config.js        ditambah 2 baris nomor (MANUALPAY_BOT_NUMBER, MANUALPAY_OWNER_NUMBERS)
+  package.json     Baileys diganti ke @sakataa/baileys (alias), tambah jimp
+  assets/qris.jpg  QRIS lu (SUSUPP)
+
+Cara pasang:
+1. Ekstrak ke folder bot (timpa index.js, config.js, package.json).
+   Kalau config.js udah lu edit setelah kirim zip, jangan ditimpa. Cukup tambah 2 konstanta
+   nomor itu di atas "export {" lalu masukin namanya ke daftar export.
+2. Jalankan npm install, lalu restart bot.
+3. Di Telegram (owner):
+   /paywa untuk minta kode pairing buat nomor bot WA (6288308625986), masukin di WhatsApp
+   lewat Perangkat Tertaut, Tautkan dengan nomor telepon. Cukup sekali.
+   /setpg manual untuk aktifin pembayaran manual (atau lewat menu Gateway).
+4. Tes: beli paket di Telegram, kirim foto bukti. WhatsApp 6285711470387 nerima foto plus tombol.
+
+Perintah:
+  /paywa         cek status atau sambungkan WA pembayaran
+  /paywa reset   hapus sesi dan pairing ulang
+
+Di WhatsApp owner:
+  tekan tombol ACC atau TOLAK
+  atau balas pesan bukti dengan: acc  /  tolak alasan
+  atau ketik: acc ORDERID  /  tolak ORDERID alasan  /  list
+
+Catatan:
+- Sesi WA pembayaran terpisah dari sender Cek Bio (folder sessions/pay_<nomor>).
+- Kalau WA pembayaran putus, bukti ditahan dan dikirim otomatis saat tersambung lagi.
+  Owner juga dapat peringatan di Telegram.
+- Buyer punya 60 menit buat kirim bukti (env MANUAL_PROOF_WINDOW_MIN).
+- Ganti QRIS: timpa assets/qris.jpg.

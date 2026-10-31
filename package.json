@@ -1,0 +1,33 @@
+{
+  "name": "scbio-bot",
+  "version": "3.48.0",
+  "description": "SCBIO Telegram Bot - fix merah + AI assistant + referral + buy premium QRIS",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "axios": "^1.7.0",
+    "form-data": "^4.0.0",
+    "imapflow": "^1.0.164",
+    "nodemailer": "^6.9.14",
+    "pino": "^9.0.0",
+    "qrcode": "^1.5.3",
+    "sharp": "^0.35.3",
+    "telegraf": "^4.16.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "allowScripts": {
+    "sharp@0.33.5": true
+  },
+  "optionalDependencies": {
+    "@coflyn/scrapr": "https://codeload.github.com/coflyn/scrapr/tar.gz/refs/heads/main",
+    "@whiskeysockets/baileys": "npm:@sakataa/baileys@latest",
+    "baileys-pay": "npm:ourin-baileys@^9.0.11",
+    "jimp": "^1.6.1"
+  }
+}

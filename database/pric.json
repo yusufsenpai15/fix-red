@@ -1,0 +1,22 @@
+{
+  "fix_1": {
+    "amount": 500
+  },
+  "fix_5": {
+    "amount": 2000
+  },
+  "fix_15": {
+    "amount": 5000
+  },
+  "fix_28": {
+    "amount": 8000
+  },
+  "fix_perm": {
+    "amount": 10000
+  },
+  "free_plus": {
+    "amount": 1000,
+    "hours": 120,
+    "days": 5
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "cooldown_duration": 60000,
+  "payment_gateway": "manual",
+  "reward_min_wd": 1000
+}
