@@ -5,12 +5,16 @@ const OWNER_ID = 8709869460;
 const BOT_USERNAME_STATIC = 'FixRedSupbot';
 
 // Channel wajib join (channel utama)
-const CHANNEL_ID = -1004289153339; 
-const CHANNEL_LINK = 'https://t.me/susupnew';
+const CHANNEL_ID = -1004485330224; 
+const CHANNEL_LINK = 'https://t.me/notiffixredsps';
 
-// Channel tambahan wajib join
-const CHANNEL_2_ID = -1003969809717; 
-const CHANNEL_2_LINK = 'https://t.me/notiffixred';
+// Channel 2 wajib join
+const CHANNEL_2_ID = -1004289153339; 
+const CHANNEL_2_LINK = 'https://t.me/susupnew';
+
+// Channel 3🗿
+const CHANNEL_3_ID = -1004289153339;
+const CHANNEL_3_LINK ='https://t.me/diskusiFixRedSup';
 
 const BOT_CREATOR = 'Susup Nina';
 const BOT_VERSION = '4';
@@ -83,21 +87,19 @@ const BOT_CHATS_FILE    = 'database/bot_chats.json';
 const DAILY_USAGE_FILE  = 'database/daily_usage.json';
 const PROMO_FILE        = 'database/promo.json';
 
-// Reaction emojis pada /fix
+// reaction emoji pada /fix
 const FIX_REACTIONS = ['🔥', '⚡', '❤', '👍', '🎉'];
 
 const START_IMAGE_URL = 'https://ibb.co.com/1JzHx40K';
 const VIP_IMAGE_URL   = 'https://ibb.co.com/1JzHx40K';
 const DEVELOPER_URL   = 'https://t.me/susuppya';
 
-// ===== MANUAL PAYMENT (QRIS pribadi + bukti TF, ACC lewat WhatsApp) =====
-// Nomor bot WA yang mengirim permintaan ACC ke owner. Pairing: ketik /paywa di Telegram (owner).
-const MANUALPAY_BOT_NUMBER = '6285711470387'; // Jepang +81 70-9517-7778 (tulis dengan kode negara)
-// Nomor WA owner yang menerima bukti transfer & menekan ACC / TOLAK (boleh lebih dari satu)
+
+const MANUALPAY_BOT_NUMBER = '6285711470387'; 
 const MANUALPAY_OWNER_NUMBERS = ['6285220594354'];
-// Library WhatsApp khusus socket pembayaran. Kosongkan untuk pakai bawaan ("baileys-pay", sama seperti RimuruMD).
+
 const MANUALPAY_BAILEYS_MODULE = '';
-// true = bot menghapus sesi enkripsi otomatis kalau pesan owner gagal dibaca. Disarankan false, pakai /paywa fixsession kalau perlu.
+
 const MANUALPAY_AUTOHEAL = false;
 
 // ===== DOWNLOADER (TikTok, Instagram, YouTube, dll) =====
@@ -106,51 +108,32 @@ const DOWNLOADER_PREMIUM_ONLY = false; // true = hanya user premium yang bisa pa
 const DOWNLOADER_FREE_DAILY = 5;       // jatah download gratis per hari untuk user non premium
 const DOWNLOADER_MAX_CONCURRENT = 3;   // maksimal proses download yang jalan bersamaan
 
-// ===== PEMBERSIH TEKS (kurangi emoji, garis pemisah, bullet, panah di semua pesan) =====
-const CLEAN_TEXT = true;                       // false = kembali ke tampilan lama
-const CLEAN_KEEP_EMOJI = ['✅', '❌', '⚠️'];     // emoji yang tetap dipertahankan (bendera negara selalu dipertahankan)
+const CLEAN_TEXT = false;                       // false = kembali ke tampilan lama
+const CLEAN_KEEP_EMOJI = ['✅', '❌', '⚠️'];     // 
 
 // ===== RICH MESSAGE =====
-const RICH_EDIT_IN_PLACE = true;   // edit pesan rich di tempat (tanpa kirim pesan baru lalu hapus yang lama). false = cara lama
-const RICH_DYNAMIC_NATIVE = true;  // gambar per-order (QR pembayaran, struk) dikirim sebagai foto biasa, tanpa upload catbox. false = lewat catbox
+const RICH_EDIT_IN_PLACE = true;   
+const RICH_DYNAMIC_NATIVE = true; 
 
-// ===== CHANNEL / GRUP KE-3 (opsional) =====
-// Kosongkan (0 dan '') kalau tidak dipakai. Bot harus jadi admin di channel/grup itu supaya bisa cek join.
-const CHANNEL_3_ID = 0;        // contoh: -1001234567890
-const CHANNEL_3_LINK = '';     // contoh: 'https://t.me/namachannel'
-const CHANNEL_3_LABEL = 'Join Channel 3';
-
-// ===== QRIS PEMBAYARAN MANUAL =====
-// Gambar QRIS yang dikirim ke buyer. Isi dengan path file (relatif ke folder bot) atau link gambar https.
-// Cara tercepat ganti QRIS: owner kirim gambar QRIS ke bot dengan caption /setqris (disarankan kirim sebagai File).
+// manual pay //
 const MANUALPAY_QRIS_IMAGE = 'assets/qris.jpg';
-
-// ===== FORWARD BUKTI TF SETELAH ACC =====
-// Setelah order di-ACC, foto bukti TF buyer otomatis diteruskan lewat WA pembayaran ke tujuan di bawah.
-// Kosong dan false = fitur mati. Tujuan boleh ID atau link:
-//   grup    : '120363xxxxxxxxxx@g.us'  atau  'https://chat.whatsapp.com/KODE'  (lewat link, bot otomatis join)
-//   saluran : '120363xxxxxxxxxx@newsletter'  atau  'https://whatsapp.com/channel/KODE'  (bot harus jadi admin saluran)
-//   nomor   : '6281234567890'
-// Cek tujuan dari Telegram: /paywa forward   Tes kirim: /paywa fwtes
 const MANUALPAY_FORWARD_TARGETS = ['120363431915758250@newsletter'];
 const MANUALPAY_FORWARD_STATUS = true;   // true = posting juga ke Status WhatsApp bot
-const MANUALPAY_STATUS_VIEWERS = [];      // nomor yang bisa lihat Status, contoh ['6281234567890'] (owner otomatis ikut)
-// Hiasan teks (caption yang ikut bukti TF). Nama buyer di caption disamarkan otomatis.
-const MANUALPAY_FORWARD_STYLE = 1;        // 1 = bingkai kotak, 2 = simpel dengan hiasan, 3 = polos
+const MANUALPAY_STATUS_VIEWERS = [];    
+const MANUALPAY_FORWARD_STYLE = 1;
 const MANUALPAY_FORWARD_CAPTION = '';     // isi sendiri kalau mau. Bisa pakai: {produk} {durasi} {nominal} {order} {buyer} {tanggal} {jam} {brand}
 const MANUALPAY_FORWARD_BRAND = 'FIX RED SZUP';
 
-// ===== BRAND DAN KODE PAIRING =====
-// BOT_BRAND dipakai di sapaan /start dan kartu struk. Kosong = netral.
-const BOT_BRAND = 'DZKU';
-// Kode pairing WhatsApp custom untuk sender (8 karakter, huruf besar atau angka). Kosong = kode acak dari WhatsApp.
+// bran //
+const BOT_BRAND = 'Sps El Nina';
+// ini buat kode pairing nya //
 const WA_PAIRING_CODE = 'SUSUPPYA';
 
 export {
   BOT_BRAND, WA_PAIRING_CODE,
   MANUALPAY_FORWARD_TARGETS, MANUALPAY_FORWARD_STATUS, MANUALPAY_STATUS_VIEWERS,
   MANUALPAY_FORWARD_STYLE, MANUALPAY_FORWARD_CAPTION, MANUALPAY_FORWARD_BRAND,
-  CHANNEL_3_ID, CHANNEL_3_LINK, CHANNEL_3_LABEL, MANUALPAY_QRIS_IMAGE,
+  CHANNEL_3_ID, CHANNEL_3_LINK, MANUALPAY_QRIS_IMAGE,
   RICH_EDIT_IN_PLACE, RICH_DYNAMIC_NATIVE,
   CLEAN_TEXT, CLEAN_KEEP_EMOJI,
   DOWNLOADER_ENABLED, DOWNLOADER_PREMIUM_ONLY, DOWNLOADER_FREE_DAILY, DOWNLOADER_MAX_CONCURRENT,

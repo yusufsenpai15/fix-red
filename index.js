@@ -205,7 +205,7 @@ const TPL_DEFAULTS = {
     "3": {
       "label": "MT 3 Login EN",
       "subject": "Login not available on ${nomor}",
-      "body": "Hello,\n\nWhen I open WhatsApp with the number ${nomor}, I see “Login not available at the moment” and I cannot continue.\n\nDevice: Android\n\nCould you please review the account and tell me what I can do to get access again? If the restriction was applied by mistake, I would appreciate it if you could lift it.\n\nThank you."
+      "body": "Dear WhatsApp support center. I would like to report about my number get login not available, i need this number for working and business, many important things on my WhatsApp account. Please fix this problem and let me log in to my own account +${nomor} Regards."
     },
     "4": {
       "label": "MT 4 Login PT",
@@ -493,11 +493,7 @@ async function stopServerMonitor(chatId, deleteMessage = false) {
   return true;
 }
 
-// Monitor = 1 pesan kontrol permanen (rich, ada tombol tutup) + panel LIVE lewat draft rich yang
-// di-update tiap detik oleh startProgressTicker (sama kayak animasi cekbio & fix). Sebelumnya
-// monitor edit pesan biasa tiap 1 detik → kena flood-limit Telegram (429), error ditelan diam-diam,
-// tampilan macet/rusak, plus nulis monitor.json 2x per detik. Sekarang: tidak ada edit per detik,
-// 429 ditangani (backoff), snapshot ke disk maksimal 1x/30 detik, dan auto-berhenti setelah 15 menit.
+
 async function startServerMonitor(ctx) {
   if (!isAdmin(ctx.from.id)) return;
   const chatId = ctx.chat.id;
@@ -575,11 +571,7 @@ const tgHttp = axios.create({
   httpsAgent: new https.Agent({ keepAlive: true, keepAliveMsecs: 15000, maxSockets: 32, timeout: 20000 }),
 });
 
-// Kirim ke endpoint rich dengan retry yang aman:
-//  - 429 dan 502/503/504: tunggu lalu coba lagi
-//  - error sebelum terhubung (DNS, connect refused, dll): pasti belum terkirim, boleh diulang
-//  - timeout/reset di tengah jalan: hanya diulang kalau panggilannya idempotent (draft, edit),
-//    karena untuk kirim pesan baru bisa jadi pesan sudah terkirim dan akan dobel.
+
 const RICH_NOT_SENT_CODES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ENETUNREACH', 'EHOSTUNREACH', 'ETIMEDOUT']);
 async function richPost(method, payload, { timeout = RICH_SEND_TIMEOUT_MS, retries = 2, idempotent = false } = {}) {
   for (let attempt = 0; ; attempt++) {
@@ -1708,9 +1700,9 @@ const hasChannel3 = !!(CHANNEL_3_ID && CHANNEL_3_LINK);
 // Channel yang dipakai = yang ID dan link-nya terisi di config.js. Kosong semua = tidak ada saran join.
 function joinChannels() {
   return [
-    { id: CHANNEL_ID, link: CHANNEL_LINK, label: '📢 Join Channel' },
-    { id: CHANNEL_2_ID, link: CHANNEL_2_LINK, label: '📢 Join Grup Notif' },
-    ...(hasChannel3 ? [{ id: CHANNEL_3_ID, link: CHANNEL_3_LINK, label: `📢 ${CHANNEL_3_LABEL}` }] : []),
+    { id: CHANNEL_ID, link: CHANNEL_LINK, label: '📌 Join Channel Notif' },
+    { id: CHANNEL_2_ID, link: CHANNEL_2_LINK, label: '👑 Join Ch Admin🗿' },
+    ...(hasChannel3 ? [{ id: CHANNEL_3_ID, link: CHANNEL_3_LINK, label: `🔥 Join Grup diskusi/ngobrol` }] : []),
   ].filter(c => c.id && c.link);
 }
 async function isJoinedAllChannels(uid) {
@@ -1723,13 +1715,13 @@ async function requireJoined(ctx) {
   if (await isJoinedAllChannels(ctx.from.id)) return true;
   const list = joinChannels();
   await ctx.reply(
-    `<blockquote>🚫 <b>KALO MAU JOIN AJA</b>
+    `<blockquote>🚫 <b> Kalo mau join bae🗿 </b>
 ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-ga wajib join, bebas semau kamu
+ga wajib ko bre
 ${list.map(c => `📢 ${esc(c.link)}`).join('\n')}</blockquote>`,
     { parse_mode: 'HTML', reply_markup: { inline_keyboard: [
       ...list.map(c => [btnUrl(c.label, c.link, 'success')]),
-      [btn('✅ Sudah Join Semua : Cek Ulang', 'check_join', 'primary')],
+      [btn('✅ udah join bang : Cek Ulang', 'check_join', 'primary')],
     ]}}
   );
   return true;
@@ -1741,7 +1733,7 @@ bot.action('check_join', async (ctx) => {
     await ctx.reply('✅ Verifikasi berhasil! Ketik /start untuk mulai.');
   } else {
     const n = joinChannels().length;
-    await ctx.reply(`❌ Belum terdeteksi. Pastikan sudah join ${n <= 1 ? 'channelnya' : n === 2 ? 'kedua channel' : 'ketiga channel'} lalu coba lagi.`);
+    await ctx.reply(`❌ Belum terdeteksi ni bang. Pastikan sudah join ${n <= 1 ? 'channelnya' : n === 2 ? 'kedua channel' : 'ketiga channel'} lalu coba lagi.`);
   }
 });
 

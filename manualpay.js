@@ -1,16 +1,4 @@
-// ========== MANUAL PAYMENT (QRIS statis + bukti transfer, ACC lewat WhatsApp) ==========
-//
-// Alur:
-//   1. Buyer pilih paket di Telegram, bot kirim gambar QRIS owner beserta nominal dan order ID
-//   2. Buyer bayar, lalu kirim screenshot bukti transfer ke chat bot Telegram
-//   3. Bot meneruskan bukti itu ke WhatsApp owner lewat nomor bot WA khusus pembayaran
-//      (sesi Baileys terpisah dari sender Cek Bio) lengkap dengan tombol ✅ ACC / ❌ TOLAK
-//   4. Owner tekan tombol di WhatsApp (atau balas "acc" / "tolak alasan")
-//   5. Bot Telegram mengaktifkan premium buyer, atau mengabari kalau ditolak
-//
-// Nomor diatur di config.js: MANUALPAY_BOT_NUMBER & MANUALPAY_OWNER_NUMBERS.
-// Semua fungsi dari index.js dikirim lewat initManualPay(deps) supaya file ini berdiri sendiri.
-
+// fix red by susup
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -21,8 +9,7 @@ import { cleanText } from './textclean.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Lokasi gambar QRIS: env MANUAL_QRIS_IMAGE > MANUALPAY_QRIS_IMAGE di config.js > assets/qris.jpg.
-// Boleh path file (relatif ke folder bot) atau link gambar http(s).
+
 function resolveQrisSource() {
   const raw = String(process.env.MANUAL_QRIS_IMAGE || CFG.MANUALPAY_QRIS_IMAGE || 'assets/qris.jpg').trim();
   if (/^https?:\/\//i.test(raw)) return raw;
@@ -335,7 +322,7 @@ function pruneOldProofs() {
 }
 
 
-// ───────────────────────── ACC lewat Telegram (jalur cadangan, tidak tergantung WhatsApp) ─────────────────────────
+// ───────────────────────── ACC lewat Telegram ─────────────────────────
 async function notifyOwnerTG(orderId) {
   if (tgLock.has(orderId)) return false;
   tgLock.add(orderId);
@@ -371,8 +358,7 @@ async function notifyOwnerTG(orderId) {
   }
 }
 
-// Pesan WhatsApp ke owner ikut dibersihkan dari emoji dekoratif dan garis pemisah
-// (✅ ❌ ⚠️ dan teks tombol tetap utuh).
+
 export function cleanWaContent(content) {
   if (!content || typeof content !== 'object') return content;
   if (content.__keepStyle) { const { __keepStyle, ...keep } = content; return keep; } // caption berhias (forward) dibiarkan apa adanya
@@ -387,8 +373,7 @@ const trustedChats = new Set(); // hanya chat yang sebelumnya terverifikasi seba
 const seenMsg = new Map(); // message ID -> timestamp (dedupe dengan TTL)
 const wiredSockets = new WeakSet();
 
-// ── pola dari Furina: cache retry + getMessage supaya WA bisa kirim ulang pesan yang gagal didekripsi ──
-// Cache sederhana (Map) dengan API yang dipakai Baileys, jadi tidak perlu install node-cache.
+
 class RetryCache {
   constructor(ttlMs = 5 * 60 * 1000) { this.ttl = ttlMs; this.m = new Map(); }
   get(k) { const e = this.m.get(k); if (!e) return undefined; if (e.exp < Date.now()) { this.m.delete(k); return undefined; } return e.v; }
@@ -403,7 +388,7 @@ function cacheSent(sent) {
   if (sentCache.size > 500) sentCache.delete(sentCache.keys().next().value);
 }
 
-// Logger Baileys untuk socket pembayaran: biasanya diam, tapi masalah dekripsi/sesi dicetak ke console.
+
 const payLog = (() => {
   const show = (level, obj, msg) => {
     const text = [typeof msg === 'string' ? msg : '', obj?.err?.message, obj?.error?.message, obj?.message].filter(Boolean).join(' | ');
@@ -459,12 +444,11 @@ async function handleUndecryptable(sock, msg, upsertType) {
   if (!matched && !trustedChats.has(remoteJid)) return; // bukan owner, jangan dibalas
   if (stubPending.has(id)) return;
 
-  // Gagal dekripsi dari owner berulang = sesi enkripsi rusak. Bersihkan otomatis (creds tetap), maksimal sekali per 30 menit.
+ 
   const nowT = Date.now();
   stubHits.push(nowT);
   while (stubHits.length && nowT - stubHits[0] > 180000) stubHits.shift();
-  // Default MATI: menghapus file sesi saat WhatsApp sedang melakukan retry malah bisa membuat gagal terus.
-  // Aktifkan lewat MANUALPAY_AUTOHEAL = true di config.js. Cara manual: /paywa fixsession.
+  
   if (CFG.MANUALPAY_AUTOHEAL === true && stubHits.length >= 2 && nowT - lastHealAt > 30 * 60 * 1000) {
     lastHealAt = nowT; stubHits.length = 0;
     const removed = purgeSignalSessions();
@@ -683,9 +667,8 @@ async function flushUnnotified() {
   }
 }
 
-// ═════════════════════ FORWARD BUKTI TF SETELAH ACC (grup, saluran, Status) ═════════════════════
-// Setelan di config.js: MANUALPAY_FORWARD_TARGETS (ID atau link), MANUALPAY_FORWARD_STATUS, MANUALPAY_STATUS_VIEWERS,
-// MANUALPAY_FORWARD_STYLE, MANUALPAY_FORWARD_CAPTION, MANUALPAY_FORWARD_BRAND.
+// ═════════════════════ FORWARD BUKTI TF SETELAH ACC ═════════════════════
+
 const FORWARD_FILE = path.join('database', 'manualpay_forward.json');
 const FORWARD_TARGETS_FILE = path.join('database', 'manualpay_targets.json');
 
@@ -699,7 +682,7 @@ const fwViewers = () => [...new Set([
 const fwEnabled = () => fwTargets().length > 0 || fwStatusOn();
 
 const FORWARD_STYLES = {
-  1: `╭─〔 ✅ *TRANSAKSI BERHASIL* 〕\n│ Produk  : *{produk}*\n│ Durasi  : {durasi}\n│ Nominal : *{nominal}*\n│ Order   : {order}\n│ Buyer   : {buyer}\n│ Waktu   : {tanggal}, {jam} WIB\n╰──────────────────\nTerima kasih sudah order ✨\n_{brand}_`,
+  1: `╭─〔 ✅ *TRANSAKSI BERHASIL* 〕\n│ Produk  : *{produk}*\n│ Durasi  : {durasi}\n│ Nominal : *{nominal}*\n│ Order   : {order}\n│ Buyer   : {buyer}\n│ Waktu   : {tanggal}, {jam} WIB\n╰──────────────────\nTerima kasih sudah order ✨\n_{brand}_ mau juga? t.me/FixRedSupbot`,
   2: `✦ *TRANSAKSI BERHASIL* ✦\n\n{produk} ({durasi})\nNominal {nominal}\nBuyer {buyer}\n{tanggal}, {jam} WIB\n\nTerima kasih sudah order\n_{brand}_`,
   3: `*Transaksi berhasil*\n{produk}, {nominal}\nOrder {order}\n{tanggal} {jam} WIB\n{brand}`,
 };
@@ -763,7 +746,7 @@ function writeForwardState(st) {
   writeJson(FORWARD_FILE, st);
 }
 
-/** Antre bukti order yang baru di-ACC untuk diteruskan. Aman dipanggil berulang untuk order yang sama. */
+/** Antre bukti order yang baru di ACC untuk diteruskan. Aman dipanggil berulang untuk order yang sama. */
 export function queueForward(orderId, order) {
   if (!fwEnabled()) return false;
   const st = readForwardState();
@@ -1108,8 +1091,7 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
       const r = await manualApprove(orderId, by);
       if (r.ok) {
         return void say(
-          `✅ *PEMBAYARAN DI-ACC*\n\n> Order: \`${orderId}\`\n> Buyer: ${r.order.username ? '@' + r.order.username : r.order.userId}\n` +
-          `> Produk: ${r.order.productLabel}\n> Nominal: ${rp(r.order.amount)}\n\nPremium buyer sudah aktif dan dia sudah dikabari di Telegram.`);
+          `baik trimakasih.`);
       }
       if (r.error === 'already_processed') return void say(`⚠️ Order \`${orderId}\` sudah diproses sebelumnya (status: *${r.status || '-'}*).`);
       if (r.error === 'not_found') return void say(`❌ Order \`${orderId}\` tidak ditemukan.`);
@@ -1531,7 +1513,7 @@ export function initManualPay(deps) {
     let r;
     try { r = approve ? await manualApprove(id, by) : await manualReject(id, '', by); }
     catch (e) { r = { ok: false, error: e?.message || 'error' }; }
-    const label = r.ok ? (approve ? '✅ SUDAH DI-ACC' : '🚫 SUDAH DITOLAK')
+    const label = r.ok ? (approve ? '✅ SUDAH DI ACC' : '🚫 SUDAH DITOLAK')
       : r.error === 'already_processed' ? `⚠️ Sudah diproses (${r.status || '-'})`
       : r.error === 'busy' ? '⏳ Lagi diproses, coba lagi' : `❌ ${r.error}`;
     try { await ctx.editMessageReplyMarkup({ inline_keyboard: [[{ text: label, callback_data: 'mp_noop' }]] }); } catch {}

@@ -24,24 +24,5 @@
       "tgNotifiedAt": 1792511746769,
       "tgWarnedAt": 1792511871927
     }
-  },
-  "ORD8591875896MVW1MAW8BXD": {
-    "userId": 8591875896,
-    "username": "Mhosio",
-    "firstName": "𐙚 𝑬𝒍𝒊𝒔𝒂''𝒃𝒆𝒕𝒉''",
-    "chatId": 8591875896,
-    "msgId": 33865,
-    "amount": 500,
-    "checkAmount": 500,
-    "productKey": "fix_1",
-    "productLabel": "Fix Merah 1 Hari",
-    "duration": "1 Hari",
-    "createdAt": 1793429502693,
-    "gateway": "manual",
-    "gwRef": null,
-    "manual": {
-      "status": "awaiting_proof",
-      "expiresAt": 1793433100328
-    }
   }
 }
