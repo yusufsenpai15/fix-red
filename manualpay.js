@@ -1091,7 +1091,8 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
       const r = await manualApprove(orderId, by);
       if (r.ok) {
         return void say(
-          `baik trimakasih.`);
+          `✅ *PEMBAYARAN DI-ACC*\n\n> Order: \`${orderId}\`\n> Buyer: ${r.order.username ? '@' + r.order.username : r.order.userId}\n` +
+          `> Produk: ${r.order.productLabel}\n> Nominal: ${rp(r.order.amount)}\n\nPremium buyer sudah aktif dan dia sudah dikabari di Telegram.`);
       }
       if (r.error === 'already_processed') return void say(`⚠️ Order \`${orderId}\` sudah diproses sebelumnya (status: *${r.status || '-'}*).`);
       if (r.error === 'not_found') return void say(`❌ Order \`${orderId}\` tidak ditemukan.`);

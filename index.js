@@ -193,56 +193,56 @@ const TPL_KINDS = {
 const TPL_DEFAULTS = {
   "fix": {
     "1": {
-      "label": "MT 1 Banding EN",
-      "subject": "Account review request ${nomor}",
-      "body": "Hello,\n\nThe WhatsApp account linked to ${nomor} shows a message saying it can no longer be used. I believe this may have been a mistake, so I am asking for a manual review of the account.\n\nDevice: Android\n\nIf access can be restored, I would be very grateful. If not, please let me know the reason so I can follow the rules properly.\n\nThank you for your time."
+      "label": "MT 1 Login",
+      "subject": "Login not available on ${nomor}",
+      "body": "Dear WhatsApp support center. I would like to report about my number get login not available, i need this number for working and business, many important things on my WhatsApp account. Please fix this problem and let me log in to my own account ${nomor} Regards."
     },
     "2": {
-      "label": "MT 2 Banding ES",
-      "subject": "Solicitud de revisión de mi cuenta ${nomor}",
-      "body": "Hola,\n\nLa cuenta de WhatsApp asociada al número ${nomor} muestra un mensaje indicando que ya no se puede usar. Creo que puede tratarse de un error y solicito una revisión manual de la cuenta.\n\nDispositivo: Android\n\nSi es posible restablecer el acceso, se lo agradecería mucho. Si no, les pido que me indiquen el motivo para poder cumplir con las normas.\n\nGracias por su tiempo."
+      "label": "MT 2 Login B",
+      "subject": "Unable to login ${nomor}",
+      "body": "Dear WhatsApp support center. I am writing to report that my number shows login not available, i really need this number for my daily work and business communication. Please help me fix this and restore access to my own account. ${nomor} Thank you."
     },
     "3": {
-      "label": "MT 3 Login EN",
-      "subject": "Login not available on ${nomor}",
-      "body": "Dear WhatsApp support center. I would like to report about my number get login not available, i need this number for working and business, many important things on my WhatsApp account. Please fix this problem and let me log in to my own account +${nomor} Regards."
+      "label": "MT 3 Login C",
+      "subject": "Account access problem ${nomor}",
+      "body": "Hi WhatsApp support center. My number cannot login to WhatsApp anymore, this number is very important for my work and business, i use it to talk with my clients every day. Please help me get access back to my own account. ${nomor} Best regards."
     },
     "4": {
-      "label": "MT 4 Login PT",
-      "subject": "Login indisponível no número ${nomor}",
-      "body": "Olá,\n\nAo abrir o WhatsApp com o número ${nomor}, aparece a mensagem “Login indisponível no momento” e não consigo continuar.\n\nDispositivo: Android\n\nPoderiam revisar a conta e me orientar sobre o que posso fazer para recuperar o acesso? Se a restrição foi aplicada por engano, agradeço se puderem removê-la.\n\nObrigado."
+      "label": "MT 4 Login D",
+      "subject": "Please restore access ${nomor}",
+      "body": "To the WhatsApp support center. I would like to report a problem with my number, it shows login not available and i can no longer open my account. This number is important for my business and many people contact me here. Please fix this and let me login again. ${nomor} Thanks."
     },
     "5": {
-      "label": "MT 5 Login ID",
-      "subject": "Login tidak tersedia pada nomor ${nomor}",
-      "body": "Halo,\n\nSaat saya membuka WhatsApp dengan nomor ${nomor}, muncul pesan “Login tidak tersedia saat ini” dan saya tidak bisa melanjutkan.\n\nPerangkat: Android\n\nMohon bantu tinjau akun ini dan beri tahu apa yang bisa saya lakukan untuk mendapatkan akses kembali. Jika pembatasan ini diterapkan karena kesalahan, saya mohon agar dapat dicabut.\n\nTerima kasih."
+      "label": "MT 5 Login E",
+      "subject": "Help with my number ${nomor}",
+      "body": "Dear WhatsApp support center. I need help, my number cannot be used to login anymore and this is affecting my work and business a lot. Please check my account and let me access it again as soon as possible. ${nomor} Regards."
     }
   },
   "otp": {
     "1": {
-      "label": "MT 1 Reset OTP EN",
-      "subject": "Verification code timer on ${nomor}",
-      "body": "Hello,\n\nI am trying to verify ${nomor} on WhatsApp, but a timer appears after my code requests and I cannot request a new code for now.\n\nDevice: Android\nMethod: SMS\n\nCould you please check whether there is any problem with the verification of this number and whether the timer can be reset? If not, please tell me what I should do once it ends.\n\nThank you."
+      "label": "MT 1 Timer",
+      "subject": "Verification code timer ${nomor}",
+      "body": "Dear WhatsApp support center. I would like to report that i am trying to verify my number but a waiting timer is blocking me from requesting a new code. I need this number for my work and business. Please help me so i can verify and use my account again. ${nomor} Regards."
     },
     "2": {
-      "label": "MT 2 SMS tidak masuk EN",
-      "subject": "Verification SMS not arriving for ${nomor}",
-      "body": "Hi,\n\nThe verification code for ${nomor} is not arriving by SMS, and a waiting timer now stops me from requesting another one.\n\nDevice: Android\n\nCould you please check if SMS delivery for this number is working on your side, and whether the timer can be reset or shortened? Any advice on the next step would help.\n\nThank you."
+      "label": "MT 2 Timer B",
+      "subject": "Cannot request code ${nomor}",
+      "body": "Dear WhatsApp support center. I am writing to report that i cannot request a new verification code for my number, a timer keeps blocking me. This number is important for my business and daily communication. Please help reset this so i can verify. ${nomor} Thank you."
     },
     "3": {
-      "label": "MT 3 Reset OTP ES",
-      "subject": "Temporizador del código de verificación en ${nomor}",
-      "body": "Hola,\n\nEstoy intentando verificar el número ${nomor} en WhatsApp, pero después de pedir el código aparece un temporizador y no puedo solicitar uno nuevo por ahora.\n\nDispositivo: Android\nMétodo: SMS\n\n¿Podrían revisar si hay algún problema con la verificación de este número y si es posible restablecer el temporizador? Si no, les pido que me indiquen qué debo hacer cuando termine.\n\nGracias."
+      "label": "MT 3 SMS",
+      "subject": "SMS code not arriving ${nomor}",
+      "body": "Hi WhatsApp support center. The verification SMS for my number is not arriving and now i am stuck with a waiting timer. I really need this number for my work and business. Please check and help me verify my account again. ${nomor} Best regards."
     },
     "4": {
-      "label": "MT 4 Reset OTP PT",
-      "subject": "Temporizador do código de verificação em ${nomor}",
-      "body": "Olá,\n\nEstou tentando verificar o número ${nomor} no WhatsApp, mas depois de pedir o código aparece um temporizador e não consigo solicitar um novo por enquanto.\n\nDispositivo: Android\nMétodo: SMS\n\nPoderiam verificar se há algum problema na verificação deste número e se é possível redefinir o temporizador? Se não, peço que me orientem sobre o que fazer quando ele terminar.\n\nObrigado."
+      "label": "MT 4 Timer C",
+      "subject": "Please reset my verification ${nomor}",
+      "body": "To the WhatsApp support center. I would like to report a problem verifying my number, i keep getting a waiting timer every time i request a code. This number is very important for my business. Please help me verify it again. ${nomor} Thanks."
     },
     "5": {
-      "label": "MT 5 Reset OTP ID",
-      "subject": "Timer kode verifikasi pada nomor ${nomor}",
-      "body": "Halo,\n\nSaya mencoba memverifikasi nomor ${nomor} di WhatsApp, tetapi setelah meminta kode muncul timer tunggu dan saya belum bisa meminta kode baru.\n\nPerangkat: Android\nMetode: SMS\n\nMohon periksa apakah ada masalah pada verifikasi nomor ini dan apakah timer bisa direset. Jika tidak bisa, mohon beri tahu apa yang harus saya lakukan setelah timer selesai.\n\nTerima kasih."
+      "label": "MT 5 Timer D",
+      "subject": "Need help verifying ${nomor}",
+      "body": "Dear WhatsApp support center. I need help, my number is stuck on a verification timer and i cannot get a new code. I use this number for my work and business so this is urgent for me. Please help me resolve this. ${nomor} Regards."
     }
   }
 };
@@ -563,6 +563,7 @@ function btnUrl(text, url, style = 'primary') { return { text: cleanLabel(text),
 // "timeout" membuat ticker pindah ke mode fallback (pesan progress ganda).
 const RICH_MESSAGE_TIMEOUT_MS = Number(process.env.RICH_MESSAGE_TIMEOUT_MS || 8000);
 const RICH_SEND_TIMEOUT_MS = Number(process.env.RICH_SEND_TIMEOUT_MS || 25000);
+const RICH_MESSAGE = APP_CFG.RICH_MESSAGE !== false; // false = tampilan normal (bukan Rich Message API)
 const RICH_EDIT_IN_PLACE = APP_CFG.RICH_EDIT_IN_PLACE !== false;   // edit pesan rich di tempat (tanpa kirim ulang)
 const RICH_DYNAMIC_NATIVE = APP_CFG.RICH_DYNAMIC_NATIVE !== false; // gambar per-order dikirim sebagai foto biasa (tanpa catbox)
 
@@ -833,6 +834,15 @@ function pickRichOptions(options = {}) {
 }
 
 async function sendRichTG(chatId, html, options = {}) {
+  if (!RICH_MESSAGE) {
+    const richHtml = normalizeRichHtml(html);
+    try {
+      return await rawTelegramSendMessage(chatId, richHtml, { parse_mode: 'HTML', ...pickRichOptions(options) });
+    } catch {
+      try { return await rawTelegramSendMessage(chatId, htmlToPlain(html) || '…', pickRichOptions(options)); }
+      catch { return null; }
+    }
+  }
   return withLoadingRich(chatId, html, options, async () => {
     const richHtml = normalizeRichHtml(html);
     const payload = {
@@ -1020,6 +1030,7 @@ async function sendNativePhotoWithCaption(chatId, photoInput, html, options = {}
 }
 
 async function sendRichPhoto(chatId, photoInput, html = '', options = {}) {
+  if (!RICH_MESSAGE) return sendNativePhotoWithCaption(chatId, photoInput, html || options.caption || '', options);
   if (!options.__skipDraft) {
     try {
       const hint = options.loadingText || inferRichLoadingText(htmlToPlain(html));
@@ -1105,6 +1116,15 @@ async function editRichInPlace(chatId, messageId, text, options = {}) {
 }
 
 async function sendRichTelegramEditMessage(chatId, messageId, inlineMessageId, text, options = {}) {
+  if (!RICH_MESSAGE) {
+    const richHtml = normalizeRichHtml(text);
+    try {
+      return await rawTelegramEditMessageText(chatId, messageId, inlineMessageId, richHtml, { parse_mode: 'HTML', ...pickRichOptions(options) });
+    } catch {
+      try { return await rawTelegramEditMessageText(chatId, messageId, inlineMessageId, htmlToPlain(text) || '…', pickRichOptions(options)); }
+      catch { return null; }
+    }
+  }
   if (chatId != null && messageId != null && isRichRegistered(chatId, messageId)) {
     const edited = await editRichInPlace(chatId, messageId, text, options);
     if (edited) return edited;
@@ -1299,6 +1319,47 @@ function isAdmin(uid) { if (isOwner(uid)) return true; return readDb(ADMIN_FILE,
 function getMaintenance() { return readDb(MAINTENANCE_FILE, { active: false, reason: '' }); }
 function setMaintenance(active, reason = '') { writeDb(MAINTENANCE_FILE, { active, reason, setAt: Date.now() }); }
 function isMaintenanceActive() { return getMaintenance().active === true; }
+
+const FEATURE_LABELS = { fix: 'Fix Merah / Riset OTP', cekbio: 'Cek Bio' };
+function getFeatureMaintenance(feature) {
+  const d = readDb(MAINTENANCE_FILE, { active: false, reason: '' });
+  const f = d.features && d.features[feature];
+  return f && f.active ? f : { active: false, reason: '', setAt: 0 };
+}
+function isFeatureMaintenance(feature) {
+  return isMaintenanceActive() || getFeatureMaintenance(feature).active === true;
+}
+function freezeFixExpiry(sinceMs, downtimeMs) {
+  const prem = getPrem(); let count = 0;
+  for (const uid of Object.keys(prem)) {
+    const u = prem[uid];
+    if (u && u.fix_expires && u.fix_expires > sinceMs) { u.fix_expires += downtimeMs; count++; }
+  }
+  if (count) setPrem(prem);
+  return count;
+}
+function setFeatureMaintenance(feature, active, reason = '') {
+  const d = readDb(MAINTENANCE_FILE, { active: false, reason: '' });
+  d.features = d.features && typeof d.features === 'object' ? d.features : {};
+  if (active) {
+    d.features[feature] = { active: true, reason, setAt: Date.now() };
+    writeDb(MAINTENANCE_FILE, d);
+    return null;
+  }
+  const prev = d.features[feature];
+  delete d.features[feature];
+  writeDb(MAINTENANCE_FILE, d);
+  if (!prev?.active || !prev.setAt) return { frozenUsers: 0, downtimeMin: 0 };
+  const downtimeMs = Date.now() - prev.setAt;
+  if (downtimeMs <= 0) return { frozenUsers: 0, downtimeMin: 0 };
+  return { frozenUsers: feature === 'fix' ? freezeFixExpiry(prev.setAt, downtimeMs) : 0, downtimeMin: Math.round(downtimeMs / 60000) };
+}
+function featureMaintenanceReply(feature) {
+  const label = FEATURE_LABELS[feature] || feature;
+  const reason = esc(getFeatureMaintenance(feature).reason || 'Tidak ada keterangan');
+  const freezeNote = feature === 'fix' ? '\n⏳ Waktu VIP kamu tidak berkurang selama maintenance.' : '';
+  return `<blockquote>🔧 <b>${esc(label.toUpperCase())} MAINTENANCE</b>\n⚙️ Fitur ini lagi diperbaiki, fitur lain tetap jalan seperti biasa.\n📋 Alasan: ${reason}${freezeNote}</blockquote>`;
+}
 
 // ═══════════════════════════════════════════
 //  BAN SYSTEM
@@ -1700,9 +1761,9 @@ const hasChannel3 = !!(CHANNEL_3_ID && CHANNEL_3_LINK);
 // Channel yang dipakai = yang ID dan link-nya terisi di config.js. Kosong semua = tidak ada saran join.
 function joinChannels() {
   return [
-    { id: CHANNEL_ID, link: CHANNEL_LINK, label: '📌 Join Channel Notif' },
-    { id: CHANNEL_2_ID, link: CHANNEL_2_LINK, label: '👑 Join Ch Admin🗿' },
-    ...(hasChannel3 ? [{ id: CHANNEL_3_ID, link: CHANNEL_3_LINK, label: `🔥 Join Grup diskusi/ngobrol` }] : []),
+    { id: CHANNEL_ID, link: CHANNEL_LINK, label: '📢 Join Channel' },
+    { id: CHANNEL_2_ID, link: CHANNEL_2_LINK, label: '📢 Join Grup Notif' },
+    ...(hasChannel3 ? [{ id: CHANNEL_3_ID, link: CHANNEL_3_LINK, label: `📢 ${CHANNEL_3_LABEL}` }] : []),
   ].filter(c => c.id && c.link);
 }
 async function isJoinedAllChannels(uid) {
@@ -1715,13 +1776,13 @@ async function requireJoined(ctx) {
   if (await isJoinedAllChannels(ctx.from.id)) return true;
   const list = joinChannels();
   await ctx.reply(
-    `<blockquote>🚫 <b> Kalo mau join bae🗿 </b>
+    `<blockquote>🚫 <b>KALO MAU JOIN AJA</b>
 ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-ga wajib ko bre
+ga wajib join, bebas semau kamu
 ${list.map(c => `📢 ${esc(c.link)}`).join('\n')}</blockquote>`,
     { parse_mode: 'HTML', reply_markup: { inline_keyboard: [
       ...list.map(c => [btnUrl(c.label, c.link, 'success')]),
-      [btn('✅ udah join bang : Cek Ulang', 'check_join', 'primary')],
+      [btn('✅ Sudah Join Semua : Cek Ulang', 'check_join', 'primary')],
     ]}}
   );
   return true;
@@ -1733,7 +1794,7 @@ bot.action('check_join', async (ctx) => {
     await ctx.reply('✅ Verifikasi berhasil! Ketik /start untuk mulai.');
   } else {
     const n = joinChannels().length;
-    await ctx.reply(`❌ Belum terdeteksi ni bang. Pastikan sudah join ${n <= 1 ? 'channelnya' : n === 2 ? 'kedua channel' : 'ketiga channel'} lalu coba lagi.`);
+    await ctx.reply(`❌ Belum terdeteksi. Pastikan sudah join ${n <= 1 ? 'channelnya' : n === 2 ? 'kedua channel' : 'ketiga channel'} lalu coba lagi.`);
   }
 });
 
@@ -5005,6 +5066,7 @@ async function runCekbioJob(chatId, numbers, meta = {}) {
 
 async function processCekBio(ctx, uid, chatId, rawText) {
   const key = String(uid);
+  if (isFeatureMaintenance('cekbio') && !isOwner(uid)) return ctx.reply(featureMaintenanceReply('cekbio'), { parse_mode: 'HTML' });
   if (!getWaSock()) {
     return ctx.reply(
       `⚠️ <b>SENDER WA BELUM TERSEDIA</b>\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\nBelum ada sender WhatsApp yang aktif.\nHubungi owner untuk menyambungkan sender.`,
@@ -5292,7 +5354,7 @@ function fixProgressRender(st, frame) {
 // berulang, keliatan kayak animasi checklist berjalan.
 let richDraftBackoffUntil = 0;
 async function sendFixProgressDraft(chatId, draftId, html) {
-  if (!chatId || richDraftTransportDisabled) return false;
+  if (!chatId || richDraftTransportDisabled || !RICH_MESSAGE) return false;
   // Kena flood-limit Telegram (429)? Lewati frame sampai retry_after lewat : jangan dihitung gagal,
   // supaya ticker gak pindah ke mode fallback permanen cuma gara-gara kena limit sesaat.
   if (Date.now() < richDraftBackoffUntil) return true;
@@ -5366,7 +5428,7 @@ async function doFixNomorImpl(ctx, uid, username, chatId, nomor, fixCmdMsgId, op
 
   await richDelay(700);
 
-  const startIdx = Math.floor(Math.random() * smtps.length);
+  const startIdx = opts.smtpStartIdx != null ? (opts.smtpStartIdx % smtps.length) : Math.floor(Math.random() * smtps.length);
   const smtpQueue = Array.from({ length: smtps.length }, (_, i) => smtps[(startIdx + i) % smtps.length]);
   const digits = nomor.replace(/^\+/, '');
   const country = detectCountry(digits);
@@ -5636,6 +5698,7 @@ bot.action('menu_cekbio', async (ctx) => {
   await safeAnswer(ctx);
   if (!await requireJoined(ctx)) return;
   const uid = ctx.from.id;
+  if (isFeatureMaintenance('cekbio') && !isOwner(uid)) return ctx.reply(featureMaintenanceReply('cekbio'), { parse_mode: 'HTML' });
   if (!getWaSock()) {
     return editRichFeature(ctx, CEKBIO_OFFLINE(), Markup.inlineKeyboard([[btn('📡 STATUS SENDER', 'cekbio_monitor', 'primary')], [btn('« Kembali', 'menu_main', 'danger')]]), 'Memuat Cek Bio');
   }
@@ -5658,6 +5721,7 @@ bot.action('cekbio_start', async (ctx) => {
   await safeAnswer(ctx);
   if (!await requireJoined(ctx)) return;
   const uid = ctx.from.id;
+  if (isFeatureMaintenance('cekbio') && !isOwner(uid)) return ctx.reply(featureMaintenanceReply('cekbio'), { parse_mode: 'HTML' });
   if (!getWaSock()) return ctx.answerCbQuery('⚠️ Sender WA belum aktif. Hubungi owner.', { show_alert: true });
   if (cekbioBusy.has(String(uid))) return ctx.answerCbQuery('⏳ Proses cek bio kamu masih berjalan.', { show_alert: true });
   cekbioState.set(String(uid), { chatId: ctx.chat.id });
@@ -5674,6 +5738,7 @@ bot.command('cekbio', async (ctx) => {
   if (!await requireJoined(ctx)) return;
   const uid = ctx.from.id;
   const chatId = ctx.chat.id;
+  if (isFeatureMaintenance('cekbio') && !isOwner(uid)) return ctx.reply(featureMaintenanceReply('cekbio'), { parse_mode: 'HTML' });
   if (!getWaSock()) return ctx.reply(CEKBIO_OFFLINE(), { parse_mode: 'HTML' });
   if (cekbioBusy.has(String(uid))) return ctx.reply(`⏳ Proses cek bio kamu masih berjalan.`, { parse_mode: 'HTML' });
   const inline = ctx.message.text.replace(/^\/cekbio(@\w+)?/, '').trim();
@@ -5705,13 +5770,35 @@ bot.command('fix', async (ctx) => {
     );
   }
 
+  const rawArgs = ctx.message.text.replace(/^\/fix(@\w+)?/, '').trim();
+  if (!rawArgs) {
+    return ctx.reply(
+      `<blockquote>⚡ <b>FIX MERAH</b>\n📌 Cara pakai:\n/fix 6281234567890\n\n💡 Atau kirim nomor langsung tanpa command!\n🔢 Bisa sekaligus, maksimal 3 nomor dipisah spasi/baris baru.</blockquote>`,
+      { parse_mode: 'HTML' }
+    );
+  }
+
+  const rawNomors = rawArgs.split(/[\s,;\n]+/).filter(Boolean);
+  if (rawNomors.length > 3) {
+    return ctx.reply(`❌ Maksimal 3 nomor sekaligus. Kamu mengirim ${rawNomors.length} nomor.`, { parse_mode: 'HTML' });
+  }
+  const nomors = [];
+  for (const raw of rawNomors) {
+    let d = raw.replace(/[^0-9]/g, '');
+    if (d.startsWith('0')) d = '62' + d.slice(1);
+    const n = '+' + d;
+    if (n.length < 6) return ctx.reply(`❌ Nomor tidak valid: ${esc(raw)}`, { parse_mode: 'HTML' });
+    if (!nomors.includes(n)) nomors.push(n);
+  }
+  if (!nomors.length) return ctx.reply('❌ Nomor tidak valid.', { parse_mode: 'HTML' });
+
   const ownSmtpOnly = hasOwnSmtp(uid) && !isAdmin(uid) && !hasFreePlus(uid) &&
     !(getUserPrem(uid).fix_expires && getUserPrem(uid).fix_expires > Date.now());
   if (ownSmtpOnly) {
     const dailyCount = getSenderDailyCount(uid);
-    if (dailyCount >= SENDER_DAILY_LIMIT) {
+    if (dailyCount + nomors.length > SENDER_DAILY_LIMIT) {
       return ctx.reply(
-        `<blockquote>⚠️ <b>LIMIT HARIAN TERCAPAI</b>\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n📊 Kamu sudah fix <b>${dailyCount}x</b> hari ini.\n🔒 Limit: <b>${SENDER_DAILY_LIMIT}x/hari</b>\n\n💡 Upgrade ke <b>FREE PLUS</b> (${rupiah(FREE_PLUS_PRICE)}) untuk fix tanpa batas!\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬</blockquote>`,
+        `<blockquote>⚠️ <b>LIMIT HARIAN TIDAK CUKUP</b>\n📊 Kamu sudah fix <b>${dailyCount}x</b> hari ini, sisa <b>${Math.max(0, SENDER_DAILY_LIMIT - dailyCount)}x</b>.\n🔒 Limit: <b>${SENDER_DAILY_LIMIT}x/hari</b>\n\n💡 Upgrade ke <b>FREE PLUS</b> (${rupiah(FREE_PLUS_PRICE)}) untuk fix tanpa batas!</blockquote>`,
         { parse_mode: 'HTML', reply_markup: { inline_keyboard: [
           [btn(`⬆️ Upgrade FREE PLUS : ${rupiah(FREE_PLUS_PRICE)}`, 'buyprem_free_plus', 'primary')],
         ]}}
@@ -5719,20 +5806,7 @@ bot.command('fix', async (ctx) => {
     }
   }
 
-  const rawArgs = ctx.message.text.replace(/^\/fix(@\w+)?/, '').trim();
-  if (!rawArgs) {
-    return ctx.reply(
-      `<blockquote>⚡ <b>FIX MERAH</b>\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n📌 Cara pakai:\n/fix 6281234567890\n\n💡 Atau kirim nomor langsung tanpa command!</blockquote>`,
-      { parse_mode: 'HTML' }
-    );
-  }
-
-  let d = rawArgs.replace(/[^0-9]/g, '');
-  if (d.startsWith('0')) d = '62' + d.slice(1);
-  const nomor = '+' + d;
-  if (nomor.length < 6) return ctx.reply('❌ Nomor tidak valid.');
-
-  return sendTplPicker(ctx, uid, ctx.chat.id, nomor, 'fix', ctx.message.message_id);
+  return sendTplPicker(ctx, uid, ctx.chat.id, nomors, 'fix', ctx.message.message_id);
 });
 
 // ═══════════════════════════════════════════
@@ -5830,6 +5904,55 @@ const tplEditState = new Map(); // uid → { kind, slot, field }
 const TPL_PICK_TTL_MS = 10 * 60 * 1000;
 
 // Cek akses + limit harian (sama persis dengan yang ada di /fix). true = boleh lanjut.
+async function fixBatchGate(ctx, uid, batchSize) {
+  if (!hasFixAccess(uid)) {
+    await ctx.reply(
+      `<blockquote>❌ <b>AKSES DITOLAK</b>\nKamu belum punya akses Fix Merah.\n\n📌 <b>Cara dapat akses:</b>\n💰 Beli premium via BUY PREM\n🔗 Ajak teman : dapat fix gratis</blockquote>`,
+      { parse_mode: 'HTML', reply_markup: { inline_keyboard: [[btn('💰 BUY PREM', 'menu_buyprem', 'success')]] } }
+    );
+    return false;
+  }
+  const u = getUserPrem(uid);
+  const timeBased = u.fix_permanent || (u.fix_expires && u.fix_expires > Date.now());
+  const ownSmtpOnly = hasOwnSmtp(uid) && !isAdmin(uid) && !hasFreePlus(uid) && !timeBased;
+  if (!isAdmin(uid) && !timeBased && !ownSmtpOnly) {
+    const credits = u.fix_credits || 0;
+    if (credits < batchSize) {
+      await ctx.reply(
+        `<blockquote>❌ <b>KREDIT KURANG</b>\nButuh <b>${batchSize}</b> kredit untuk ${batchSize} nomor sekaligus, kamu punya <b>${credits}</b>.\n\n💡 Kirim lebih sedikit nomor, atau beli/ajak teman dulu.</blockquote>`,
+        { parse_mode: 'HTML', reply_markup: { inline_keyboard: [[btn('💰 BUY PREM', 'menu_buyprem', 'success')]] } }
+      );
+      return false;
+    }
+  }
+  if (ownSmtpOnly) {
+    const dailyCount = getSenderDailyCount(uid);
+    if (dailyCount + batchSize > SENDER_DAILY_LIMIT) {
+      await ctx.reply(
+        `<blockquote>⚠️ <b>LIMIT HARIAN TIDAK CUKUP</b>\nSisa jatah hari ini: <b>${Math.max(0, SENDER_DAILY_LIMIT - dailyCount)}x</b>, kamu kirim ${batchSize} nomor.\n\n💡 Kirim lebih sedikit, atau upgrade FREE PLUS untuk tanpa batas.</blockquote>`,
+        { parse_mode: 'HTML', reply_markup: { inline_keyboard: [[btn(`⬆️ Upgrade FREE PLUS : ${rupiah(FREE_PLUS_PRICE)}`, 'buyprem_free_plus', 'primary')]] } }
+      );
+      return false;
+    }
+  }
+  return true;
+}
+
+async function doFixNomorBatch(ctx, uid, username, chatId, nomors, cmdMsgId, opts = {}) {
+  const smtps = getUsableSmtps(uid);
+  if (!smtps.length) {
+    await sendRichTelegramMessage(chatId, `<blockquote>❌ <b>TIDAK ADA SENDER</b>\nBelum ada SMTP yang bisa dipakai. Tambah lewat /addsmtp.</blockquote>`, { parse_mode: 'HTML' });
+    return;
+  }
+  if (smtps.length < nomors.length) {
+    await sendRichTelegramMessage(chatId, `<blockquote>⚠️ Sender tersedia cuma ${smtps.length}, jadi sebagian nomor mungkin pakai sender yang sama.</blockquote>`, { parse_mode: 'HTML' });
+  }
+  const baseIdx = Math.floor(Math.random() * smtps.length);
+  await Promise.allSettled(nomors.map((nomor, i) =>
+    doFixNomor(ctx, uid, username, chatId, nomor, cmdMsgId, { ...opts, smtpStartIdx: baseIdx + i })
+  ));
+}
+
 async function fixGate(ctx, uid) {
   if (!hasFixAccess(uid)) {
     await ctx.reply(
@@ -5853,10 +5976,17 @@ async function fixGate(ctx, uid) {
   return true;
 }
 
-async function sendTplPicker(ctx, uid, chatId, nomor, kind, cmdMsgId) {
+async function sendTplPicker(ctx, uid, chatId, nomorInput, kind, cmdMsgId) {
   const k = kind === 'otp' ? 'otp' : 'fix';
+  if (isFeatureMaintenance('fix') && !isOwner(uid))
+    return sendRichTelegramMessage(chatId, featureMaintenanceReply('fix'), { parse_mode: 'HTML' });
+
   const kcfg = TPL_KINDS[k];
-  tplPending.set(uid, { nomor, chatId, cmdMsgId: cmdMsgId || null, kind: k, ts: Date.now() });
+  // ✅ FIX: apapun inputnya (string / array), simpan sebagai array biar konsisten
+  const nomors = Array.isArray(nomorInput) ? nomorInput : [nomorInput];
+
+  tplPending.set(uid, { nomors, chatId, cmdMsgId: cmdMsgId || null, kind: k, ts: Date.now() });
+
   const slots = tplSlots();
   const lines = slots.map(sl => esc(tplGet(k, sl).label)).join('\n');
   const rows = [];
@@ -5864,8 +5994,9 @@ async function sendTplPicker(ctx, uid, chatId, nomor, kind, cmdMsgId) {
     rows.push(slots.slice(i, i + 2).map(sl => btn(tplGet(k, sl).label, `tpl_pick_${k}_${sl}`, 'primary')));
   }
   rows.push([btn('🎲 ACAK', `tpl_pick_${k}_r`, 'success'), btn('❌ Batal', 'tpl_pick_cancel', 'danger')]);
+
   return sendRichTelegramMessage(chatId,
-    `<blockquote>${kcfg.icon} <b>PILIH MT : ${kcfg.title}</b>\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n📱 Target: <code>${esc(nomor)}</code>\n\nPilih template email yang mau dikirim:\n${lines}\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n<i>Tap 🎲 ACAK kalau mau bot yang pilihkan.</i></blockquote>`,
+    `<blockquote>${kcfg.icon} <b>PILIH MT : ${kcfg.title}</b>\n📱 Target: ${nomors.map(n => `<code>${esc(n)}</code>`).join(', ')}${nomors.length > 1 ? `\n🔢 ${nomors.length} nomor sekaligus, sender dibeda-bedain` : ''}\n\nPilih template email yang mau dikirim:\n${lines}\n<i>Tap 🎲 ACAK kalau mau bot yang pilihkan.</i></blockquote>`,
     { parse_mode: 'HTML', reply_markup: { inline_keyboard: rows }, loadingText: 'Memuat Pilihan MT' }
   );
 }
@@ -5875,22 +6006,45 @@ bot.action(/^tpl_pick_(fix|otp)_([1-5r])$/, async (ctx) => {
   const kind = ctx.match[1];
   let slot = ctx.match[2];
   const pending = tplPending.get(uid);
-  // Klaim pilihan SEKARANG, sebelum ada await. Kalau tombol ditekan dua kali berdekatan (atau Telegram
-  // mengirim callback dua kali), tap kedua tidak menemukan pilihan lagi, jadi email tidak terkirim dobel.
+  // Klaim pilihan SEKARANG biar double-tap gak ngirim email dobel
   if (pending && pending.kind === kind && Date.now() - pending.ts <= TPL_PICK_TTL_MS) tplPending.delete(uid);
   await safeAnswer(ctx);
+  if (isFeatureMaintenance('fix') && !isOwner(uid)) {
+    try { await ctx.deleteMessage(); } catch {}
+    return ctx.reply(featureMaintenanceReply('fix'), { parse_mode: 'HTML' });
+  }
   if (!pending || pending.kind !== kind || Date.now() - pending.ts > TPL_PICK_TTL_MS) {
-    // Tap kedua (job sudah jalan) cukup diam. Hanya pilihan yang benar-benar basi yang diberi tahu.
     if (pending) {
       try { await ctx.answerCbQuery('Pilihan sudah kedaluwarsa. Kirim nomornya lagi.', { show_alert: true }); } catch {}
       try { await ctx.deleteMessage(); } catch {}
     }
     return;
   }
-  if (!await fixGate(ctx, uid)) { tplPending.set(uid, pending); return; }
+  // ✅ FIX: pending.nomors selalu array sekarang. Fallback ke [pending.nomor] untuk sesi lama yang masih di memori pas bot belum restart.
+  const nomors = Array.isArray(pending.nomors)
+    ? pending.nomors
+    : (pending.nomor ? [pending.nomor] : []);
+  if (!nomors.length) return;
+
+  const gateOk = nomors.length > 1
+    ? await fixBatchGate(ctx, uid, nomors.length)
+    : await fixGate(ctx, uid);
+  if (!gateOk) { tplPending.set(uid, { ...pending, nomors }); return; }
+
   try { await ctx.deleteMessage(); } catch {}
   if (slot === 'r') slot = String(1 + Math.floor(Math.random() * TPL_SLOT_COUNT));
-  runDetached(() => doFixNomor(ctx, uid, ctx.from.username, pending.chatId, pending.nomor, pending.cmdMsgId, { kind, slot }), 'fix');
+
+  if (nomors.length > 1) {
+    runDetached(
+      () => doFixNomorBatch(ctx, uid, ctx.from.username, pending.chatId, nomors, pending.cmdMsgId, { kind, slot }),
+      'fix'
+    );
+  } else {
+    runDetached(
+      () => doFixNomor(ctx, uid, ctx.from.username, pending.chatId, nomors[0], pending.cmdMsgId, { kind, slot }),
+      'fix'
+    );
+  }
 });
 
 bot.action('tpl_pick_cancel', async (ctx) => {
@@ -6058,7 +6212,16 @@ bot.command('infc', async (ctx) => {
 // ═══════════════════════════════════════════
 bot.command('mtc', async (ctx) => {
   if (!isOwner(ctx.from.id)) return ctx.reply('❌ Hanya owner.');
-  const reason = ctx.message.text.split(/\s+/).slice(1).join(' ') || 'Sedang maintenance';
+  const parts = ctx.message.text.split(/\s+/).slice(1);
+  const feature = FEATURE_LABELS[parts[0]] ? parts[0] : null;
+  const reason = (feature ? parts.slice(1) : parts).join(' ') || 'Sedang maintenance';
+  if (feature) {
+    setFeatureMaintenance(feature, true, reason);
+    const label = esc(FEATURE_LABELS[feature].toUpperCase());
+    await ctx.reply(`<blockquote>🔧 <b>${label} MAINTENANCE AKTIF</b>\n📋 Alasan: ${esc(reason)}\nFitur lain tetap jalan normal.\n⏰ ${nowId()}</blockquote>`, { parse_mode: 'HTML' });
+    await notifyChannel(`<blockquote>🔧 <b>${label} MAINTENANCE</b>\n📋 ${esc(reason)}\n⏰ ${nowId()}</blockquote>`);
+    return;
+  }
   setMaintenance(true, reason);
   await ctx.reply(`<blockquote>🔧 <b>MAINTENANCE AKTIF</b>\n📋 Alasan: ${esc(reason)}\n⏰ ${nowId()}</blockquote>`, { parse_mode: 'HTML' });
   await notifyChannel(`<blockquote>🔧 <b>BOT MAINTENANCE</b>\n📋 ${esc(reason)}\n⏰ ${nowId()}</blockquote>`);
@@ -6066,6 +6229,15 @@ bot.command('mtc', async (ctx) => {
 
 bot.command('mt', async (ctx) => {
   if (!isOwner(ctx.from.id)) return ctx.reply('❌ Hanya owner.');
+  const arg = ctx.message.text.split(/\s+/)[1];
+  if (FEATURE_LABELS[arg]) {
+    const result = setFeatureMaintenance(arg, false);
+    const label = esc(FEATURE_LABELS[arg].toUpperCase());
+    const freeze = result.frozenUsers ? `\n🧊 Waktu VIP ${result.frozenUsers} user dibekukan ${result.downtimeMin} menit.` : '';
+    await ctx.reply(`<blockquote>✅ <b>${label} SELESAI</b>${freeze}\n⏰ ${nowId()}</blockquote>`, { parse_mode: 'HTML' });
+    await notifyChannel(`<blockquote>✅ <b>${label} ONLINE KEMBALI</b>\n⏰ ${nowId()}</blockquote>`);
+    return;
+  }
   setMaintenance(false);
   await ctx.reply(`<blockquote>✅ <b>MAINTENANCE SELESAI</b>\n⏰ ${nowId()}</blockquote>`, { parse_mode: 'HTML' });
   await notifyChannel(`<blockquote>✅ <b>BOT KEMBALI ONLINE</b>\n⏰ ${nowId()}</blockquote>`);

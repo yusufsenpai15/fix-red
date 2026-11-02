@@ -87,19 +87,19 @@ const BOT_CHATS_FILE    = 'database/bot_chats.json';
 const DAILY_USAGE_FILE  = 'database/daily_usage.json';
 const PROMO_FILE        = 'database/promo.json';
 
-// reaction emoji pada /fix
+// Reaction emojis pada /fix
 const FIX_REACTIONS = ['🔥', '⚡', '❤', '👍', '🎉'];
 
 const START_IMAGE_URL = 'https://ibb.co.com/1JzHx40K';
 const VIP_IMAGE_URL   = 'https://ibb.co.com/1JzHx40K';
 const DEVELOPER_URL   = 'https://t.me/susuppya';
 
-
+// ===== MANUAL PAYMENT (QRIS pribadi + bukti TF, ACC lewat WhatsApp) =====
+// Nomor bot WA yang mengirim permintaan ACC ke owner. Pairing: ketik /paywa di Telegram (owner).
 const MANUALPAY_BOT_NUMBER = '6285711470387'; 
 const MANUALPAY_OWNER_NUMBERS = ['6285220594354'];
-
 const MANUALPAY_BAILEYS_MODULE = '';
-
+// true = bot menghapus sesi enkripsi otomatis kalau pesan owner gagal dibaca. Disarankan false, pakai /paywa fixsession kalau perlu.
 const MANUALPAY_AUTOHEAL = false;
 
 // ===== DOWNLOADER (TikTok, Instagram, YouTube, dll) =====
@@ -108,25 +108,28 @@ const DOWNLOADER_PREMIUM_ONLY = false; // true = hanya user premium yang bisa pa
 const DOWNLOADER_FREE_DAILY = 5;       // jatah download gratis per hari untuk user non premium
 const DOWNLOADER_MAX_CONCURRENT = 3;   // maksimal proses download yang jalan bersamaan
 
+// ===== PEMBERSIH TEKS (kurangi emoji, garis pemisah, bullet, panah di semua pesan) =====
 const CLEAN_TEXT = false;                       // false = kembali ke tampilan lama
-const CLEAN_KEEP_EMOJI = ['✅', '❌', '⚠️'];     // 
+const CLEAN_KEEP_EMOJI = ['✅', '❌', '⚠️', '💰', '👤', '📊', '📌', '📋', '💳', '📱', '📦', '🎁', '🗑️', '⚡', '📧', '📡', '👥', '✏️', '🎉', '🔗', '📢', '💡', '🚫', '📞', '🟢', '💸', '📈', '♾️', '➕', '🔎', '🔄', '🎫', '🧪', '🤖', '📎', '🔴', '🚀', '👑', '👮', '✉️', '🧾', '⚙️', '📅', '🔥', '🔐', '🏠', '🏦', '📥', '⬆️', '📝', '🎲', '📲', '🔒', '📬', '🟣', '🟠', '🔵', '🔧', '💎', '🛒', '⬇️', '🔓']; // bendera negara selalu dipertahankan, ini daftar emoji lain yang tidak dibuang
 
 // ===== RICH MESSAGE =====
-const RICH_EDIT_IN_PLACE = true;   
-const RICH_DYNAMIC_NATIVE = true; 
-
-// manual pay //
+// true = tampilan Rich Message (animasi, tabel dsb). false = tampilan Telegram biasa (lebih stabil kalau Rich API sering error)
+const RICH_MESSAGE = true;
+const RICH_EDIT_IN_PLACE = false;   // edit pesan rich di tempat (tanpa kirim pesan baru lalu hapus yang lama). false = cara lama
+const RICH_DYNAMIC_NATIVE = false;  // gambar per-order (QR pembayaran, struk) dikirim sebagai foto biasa, tanpa upload catbox. false = lewat catbox
 const MANUALPAY_QRIS_IMAGE = 'assets/qris.jpg';
 const MANUALPAY_FORWARD_TARGETS = ['120363431915758250@newsletter'];
 const MANUALPAY_FORWARD_STATUS = true;   // true = posting juga ke Status WhatsApp bot
-const MANUALPAY_STATUS_VIEWERS = [];    
-const MANUALPAY_FORWARD_STYLE = 1;
+const MANUALPAY_STATUS_VIEWERS = [];      // nomor yang bisa lihat Status, contoh ['6281234567890'] (owner otomatis ikut)
+// Hiasan teks (caption yang ikut bukti TF). Nama buyer di caption disamarkan otomatis.
+const MANUALPAY_FORWARD_STYLE = 1;        // 1 = bingkai kotak, 2 = simpel dengan hiasan, 3 = polos
 const MANUALPAY_FORWARD_CAPTION = '';     // isi sendiri kalau mau. Bisa pakai: {produk} {durasi} {nominal} {order} {buyer} {tanggal} {jam} {brand}
 const MANUALPAY_FORWARD_BRAND = 'FIX RED SZUP';
 
-// bran //
-const BOT_BRAND = 'Sps El Nina';
-// ini buat kode pairing nya //
+// ===== BRAND DAN KODE PAIRING =====
+// BOT_BRAND dipakai di sapaan /start dan kartu struk. Kosong = netral.
+const BOT_BRAND = 'SpsXnina';
+// Kode pairing WhatsApp custom untuk sender (8 karakter, huruf besar atau angka). Kosong = kode acak dari WhatsApp.
 const WA_PAIRING_CODE = 'SUSUPPYA';
 
 export {
@@ -134,7 +137,7 @@ export {
   MANUALPAY_FORWARD_TARGETS, MANUALPAY_FORWARD_STATUS, MANUALPAY_STATUS_VIEWERS,
   MANUALPAY_FORWARD_STYLE, MANUALPAY_FORWARD_CAPTION, MANUALPAY_FORWARD_BRAND,
   CHANNEL_3_ID, CHANNEL_3_LINK, MANUALPAY_QRIS_IMAGE,
-  RICH_EDIT_IN_PLACE, RICH_DYNAMIC_NATIVE,
+  RICH_MESSAGE, RICH_EDIT_IN_PLACE, RICH_DYNAMIC_NATIVE,
   CLEAN_TEXT, CLEAN_KEEP_EMOJI,
   DOWNLOADER_ENABLED, DOWNLOADER_PREMIUM_ONLY, DOWNLOADER_FREE_DAILY, DOWNLOADER_MAX_CONCURRENT,
   MANUALPAY_BOT_NUMBER, MANUALPAY_OWNER_NUMBERS, MANUALPAY_BAILEYS_MODULE, MANUALPAY_AUTOHEAL,

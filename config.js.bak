@@ -1,0 +1,163 @@
+// ========== KONFIGURASI BOT ==========
+
+const TELEGRAM_BOT_TOKEN = '8961828568:AAEJBPDOX_GV9snRldNhJ1MrG5VV6j6r4pY';
+const OWNER_ID = 8709869460;
+const BOT_USERNAME_STATIC = 'FixRedSupbot';
+
+// Channel wajib join (channel utama)
+const CHANNEL_ID = -1004485330224; 
+const CHANNEL_LINK = 'https://t.me/notiffixredsps';
+
+// Channel 2 wajib join
+const CHANNEL_2_ID = -1004289153339; 
+const CHANNEL_2_LINK = 'https://t.me/susupnew';
+
+// Channel 3🗿
+const CHANNEL_3_ID = -1004289153339;
+const CHANNEL_3_LINK ='https://t.me/diskusiFixRedSup';
+
+const BOT_CREATOR = 'Susup Nina';
+const BOT_VERSION = '4';
+const BOT_TYPE = 'Java Script';
+
+const MAX_RECONNECT_ATTEMPTS = 10;
+
+// Pakasir Payment Gateway
+const PAKASIR_API_KEY = 'EpdEe2BUqNf46fIFcpFP8YDirwnH5WCi';
+const PAKASIR_SLUG = 'fix-merah-susup';
+const PAKASIR_BASE = 'https://app.pakasir.com'
+
+// SanPay (NeoPay) Payment Gateway
+const SANPAY_API_KEY  = 'sk_live_0cb552ca3814e2361cfa6b19aad1aced8c11a8e783739a02';
+const SANPAY_BASE     = 'https://pay.sanpay.id';
+
+// Hoose QRIS Gateway (qris.hoose.id) : isi API key toko dari dashboard Hoose.
+// Bisa lewat environment variable HOOSE_API_KEY, atau tulis langsung di antara tanda kutip kosong ini.
+const HOOSE_API_KEY = process.env.HOOSE_API_KEY || 'qk_kqpK_gQQaa-B0Q00pTfuECV46dUrax4G';
+const HOOSE_BASE    = 'https://qris.hoose.id';
+
+// Fix-merah email config
+const FIX_TARGET_EMAIL = 'support@support.whatsapp.com';
+
+// Referral: 1 referral = 3x fix merah
+const REFERRAL_FIX_CREDITS = 3;
+
+// Reward defaults
+const DEFAULT_REWARD_RATE  = 10;    // persen dari nominal beli premium
+const DEFAULT_MIN_WD       = 10000; // minimal WD dalam rupiah
+
+// Bawa Sender daily limit (free user)
+const SENDER_DAILY_LIMIT = 50;
+
+// FREE PLUS price
+const FREE_PLUS_PRICE = 2300;
+
+// Contact admin links
+const CONTACT_ADMIN_1 = 'http://t.me/susuppya';
+const CONTACT_ADMIN_2 = 'https://t.me/RIZY1945';
+
+// Pricing default (hanya Fix Merah)
+const DEFAULT_PRICING = {
+  fix_1:    { hours: 24,     days: 1,  amount: 1000,  label: 'Fix Merah 1 Hari',   kind: 'fix' },
+  fix_5:    { hours: 120,    days: 5,  amount: 4000,  label: 'Fix Merah 5 Hari',   kind: 'fix' },
+  fix_15:   { hours: 360,    days: 15, amount: 8000,  label: 'Fix Merah 15 Hari',  kind: 'fix' },
+  fix_28:   { hours: 672,    days: 28, amount: 10000, label: 'Fix Merah 28 Hari',  kind: 'fix' },
+  fix_perm: { hours: null,   days: null, amount: 15300, label: 'Akses Permanen', kind: 'fix', permanent: true },
+  free_plus: { hours: null, days: null, amount: FREE_PLUS_PRICE, label: 'FREE PLUS (Sender Bebas)', kind: 'fix', permanent: true },
+};
+
+// ===== FILE DB =====
+const DB_DIR            = 'database';
+const PREMIUM_FILE      = 'database/premium.json';
+const ADMIN_FILE        = 'database/admin.json';
+const OWNERS_FILE       = 'database/owner.json';
+const SMTP_FILE         = 'database/smtp.json';
+const SMTP_STATS_FILE   = 'database/smtp_stats.json';
+const USERS_FILE        = 'database/users.json';
+const PRICING_FILE      = 'database/pric.json';
+const HISTORY_DB        = 'database/history.json';
+const SETTINGS_DB       = 'database/settings.json';
+const REFERRAL_FILE     = 'database/referral.json';
+const ORDERS_FILE       = 'database/orders.json';
+const WD_FILE           = 'database/wd.json';
+const BAN_FILE          = 'database/ban.json';
+const REDEEM_FILE       = 'database/redeem.json';
+const MAINTENANCE_FILE  = 'database/maintenance.json';
+const BOT_CHATS_FILE    = 'database/bot_chats.json';
+const DAILY_USAGE_FILE  = 'database/daily_usage.json';
+const PROMO_FILE        = 'database/promo.json';
+
+// reaction emoji pada /fix
+const FIX_REACTIONS = ['🔥', '⚡', '❤', '👍', '🎉'];
+
+const START_IMAGE_URL = 'https://ibb.co.com/1JzHx40K';
+const VIP_IMAGE_URL   = 'https://ibb.co.com/1JzHx40K';
+const DEVELOPER_URL   = 'https://t.me/susuppya';
+
+
+const MANUALPAY_BOT_NUMBER = '6285711470387'; 
+const MANUALPAY_OWNER_NUMBERS = ['6285220594354'];
+
+const MANUALPAY_BAILEYS_MODULE = '';
+
+const MANUALPAY_AUTOHEAL = false;
+
+// ===== DOWNLOADER (TikTok, Instagram, YouTube, dll) =====
+const DOWNLOADER_ENABLED = true;
+const DOWNLOADER_PREMIUM_ONLY = false; // true = hanya user premium yang bisa pakai
+const DOWNLOADER_FREE_DAILY = 5;       // jatah download gratis per hari untuk user non premium
+const DOWNLOADER_MAX_CONCURRENT = 3;   // maksimal proses download yang jalan bersamaan
+
+const CLEAN_TEXT = false;                       // false = kembali ke tampilan lama
+const CLEAN_KEEP_EMOJI = ['✅', '❌', '⚠️'];     // 
+
+// ===== RICH MESSAGE =====
+const RICH_EDIT_IN_PLACE = true;   
+const RICH_DYNAMIC_NATIVE = true; 
+
+// manual pay //
+const MANUALPAY_QRIS_IMAGE = 'assets/qris.jpg';
+const MANUALPAY_FORWARD_TARGETS = ['120363431915758250@newsletter'];
+const MANUALPAY_FORWARD_STATUS = true;   // true = posting juga ke Status WhatsApp bot
+const MANUALPAY_STATUS_VIEWERS = [];    
+const MANUALPAY_FORWARD_STYLE = 1;
+const MANUALPAY_FORWARD_CAPTION = '';     // isi sendiri kalau mau. Bisa pakai: {produk} {durasi} {nominal} {order} {buyer} {tanggal} {jam} {brand}
+const MANUALPAY_FORWARD_BRAND = 'FIX RED SZUP';
+
+// bran //
+const BOT_BRAND = 'Sps El Nina';
+// ini buat kode pairing nya //
+const WA_PAIRING_CODE = 'SUSUPPYA';
+
+export {
+  BOT_BRAND, WA_PAIRING_CODE,
+  MANUALPAY_FORWARD_TARGETS, MANUALPAY_FORWARD_STATUS, MANUALPAY_STATUS_VIEWERS,
+  MANUALPAY_FORWARD_STYLE, MANUALPAY_FORWARD_CAPTION, MANUALPAY_FORWARD_BRAND,
+  CHANNEL_3_ID, CHANNEL_3_LINK, CHANNEL_3_LABEL, MANUALPAY_QRIS_IMAGE,
+  RICH_EDIT_IN_PLACE, RICH_DYNAMIC_NATIVE,
+  CLEAN_TEXT, CLEAN_KEEP_EMOJI,
+  DOWNLOADER_ENABLED, DOWNLOADER_PREMIUM_ONLY, DOWNLOADER_FREE_DAILY, DOWNLOADER_MAX_CONCURRENT,
+  MANUALPAY_BOT_NUMBER, MANUALPAY_OWNER_NUMBERS, MANUALPAY_BAILEYS_MODULE, MANUALPAY_AUTOHEAL,
+  TELEGRAM_BOT_TOKEN, OWNER_ID, BOT_USERNAME_STATIC,
+  CHANNEL_ID, CHANNEL_LINK,
+  CHANNEL_2_ID, CHANNEL_2_LINK,
+  BOT_CREATOR, BOT_VERSION, BOT_TYPE,
+  MAX_RECONNECT_ATTEMPTS,
+  PAKASIR_API_KEY, PAKASIR_SLUG,
+  PAKASIR_BASE,
+  SANPAY_API_KEY, SANPAY_BASE,
+  HOOSE_API_KEY, HOOSE_BASE,
+  FIX_TARGET_EMAIL,
+  REFERRAL_FIX_CREDITS,
+  DEFAULT_REWARD_RATE, DEFAULT_MIN_WD,
+  DEFAULT_PRICING,
+  SENDER_DAILY_LIMIT, FREE_PLUS_PRICE,
+  CONTACT_ADMIN_1, CONTACT_ADMIN_2,
+  START_IMAGE_URL, VIP_IMAGE_URL, DEVELOPER_URL,
+  DB_DIR,
+  PREMIUM_FILE, ADMIN_FILE, OWNERS_FILE,
+  SMTP_FILE, SMTP_STATS_FILE, USERS_FILE,
+  PRICING_FILE, HISTORY_DB, SETTINGS_DB, REFERRAL_FILE, ORDERS_FILE, WD_FILE, BAN_FILE, REDEEM_FILE, MAINTENANCE_FILE,
+  BOT_CHATS_FILE, DAILY_USAGE_FILE, PROMO_FILE,
+  FIX_REACTIONS,
+};
