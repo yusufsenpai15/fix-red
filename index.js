@@ -1329,6 +1329,9 @@ function getFeatureMaintenance(feature) {
 function isFeatureMaintenance(feature) {
   return isMaintenanceActive() || getFeatureMaintenance(feature).active === true;
 }
+const VIP_FREEZE_FILE = path.join(DB_DIR, 'vip_freeze.json');
+function getVipFreeze() { return readDb(VIP_FREEZE_FILE, { active: false, reason: '', setAt: 0 }); }
+
 function freezeFixExpiry(sinceMs, downtimeMs) {
   const prem = getPrem(); let count = 0;
   for (const uid of Object.keys(prem)) {
@@ -1352,13 +1355,12 @@ function setFeatureMaintenance(feature, active, reason = '') {
   if (!prev?.active || !prev.setAt) return { frozenUsers: 0, downtimeMin: 0 };
   const downtimeMs = Date.now() - prev.setAt;
   if (downtimeMs <= 0) return { frozenUsers: 0, downtimeMin: 0 };
-  return { frozenUsers: feature === 'fix' ? freezeFixExpiry(prev.setAt, downtimeMs) : 0, downtimeMin: Math.round(downtimeMs / 60000) };
+  return { frozenUsers: 0, downtimeMin: Math.round(downtimeMs / 60000) };
 }
 function featureMaintenanceReply(feature) {
   const label = FEATURE_LABELS[feature] || feature;
   const reason = esc(getFeatureMaintenance(feature).reason || 'Tidak ada keterangan');
-  const freezeNote = feature === 'fix' ? '\n⏳ Waktu VIP kamu tidak berkurang selama maintenance.' : '';
-  return `<blockquote>🔧 <b>${esc(label.toUpperCase())} MAINTENANCE</b>\n⚙️ Fitur ini lagi diperbaiki, fitur lain tetap jalan seperti biasa.\n📋 Alasan: ${reason}${freezeNote}</blockquote>`;
+  return `<blockquote>🔧 <b>${esc(label.toUpperCase())} MAINTENANCE</b>\n⚙️ Fitur ini lagi diperbaiki, fitur lain tetap jalan seperti biasa.\n📋 Alasan: ${reason}</blockquote>`;
 }
 
 // ═══════════════════════════════════════════
@@ -5978,15 +5980,15 @@ async function fixGate(ctx, uid) {
 
 async function sendTplPicker(ctx, uid, chatId, nomorInput, kind, cmdMsgId) {
   const k = kind === 'otp' ? 'otp' : 'fix';
-  if (isFeatureMaintenance('fix') && !isOwner(uid))
-    return sendRichTelegramMessage(chatId, featureMaintenanceReply('fix'), { parse_mode: 'HTML' });
-
+  if (isFeatureMaintenance('fix') && !isOwner(uid)) return sendRichTelegramMessage(chatId, featureMaintenanceReply('fix'), { parse_mode: 'HTML' });
   const kcfg = TPL_KINDS[k];
-  // ✅ FIX: apapun inputnya (string / array), simpan sebagai array biar konsisten
-  const nomors = Array.isArray(nomorInput) ? nomorInput : [nomorInput];
-
-  tplPending.set(uid, { nomors, chatId, cmdMsgId: cmdMsgId || null, kind: k, ts: Date.now() });
-
+  // Terima format lama (satu nomor) dan format baru (array untuk batch).
+  const nomors = (Array.isArray(nomorInput) ? nomorInput : [nomorInput])
+    .map(n => String(n || '').trim())
+    .filter(Boolean);
+  if (!nomors.length) return sendRichTelegramMessage(chatId, '❌ Nomor tidak valid.', { parse_mode: 'HTML' });
+  // Simpan keduanya agar handler baru dan pemanggil/flow lama tetap kompatibel.
+  tplPending.set(uid, { nomors, nomor: nomors[0], chatId, cmdMsgId: cmdMsgId || null, kind: k, ts: Date.now() });
   const slots = tplSlots();
   const lines = slots.map(sl => esc(tplGet(k, sl).label)).join('\n');
   const rows = [];
@@ -5994,7 +5996,6 @@ async function sendTplPicker(ctx, uid, chatId, nomorInput, kind, cmdMsgId) {
     rows.push(slots.slice(i, i + 2).map(sl => btn(tplGet(k, sl).label, `tpl_pick_${k}_${sl}`, 'primary')));
   }
   rows.push([btn('🎲 ACAK', `tpl_pick_${k}_r`, 'success'), btn('❌ Batal', 'tpl_pick_cancel', 'danger')]);
-
   return sendRichTelegramMessage(chatId,
     `<blockquote>${kcfg.icon} <b>PILIH MT : ${kcfg.title}</b>\n📱 Target: ${nomors.map(n => `<code>${esc(n)}</code>`).join(', ')}${nomors.length > 1 ? `\n🔢 ${nomors.length} nomor sekaligus, sender dibeda-bedain` : ''}\n\nPilih template email yang mau dikirim:\n${lines}\n<i>Tap 🎲 ACAK kalau mau bot yang pilihkan.</i></blockquote>`,
     { parse_mode: 'HTML', reply_markup: { inline_keyboard: rows }, loadingText: 'Memuat Pilihan MT' }
@@ -6006,44 +6007,28 @@ bot.action(/^tpl_pick_(fix|otp)_([1-5r])$/, async (ctx) => {
   const kind = ctx.match[1];
   let slot = ctx.match[2];
   const pending = tplPending.get(uid);
-  // Klaim pilihan SEKARANG biar double-tap gak ngirim email dobel
+  // Klaim pilihan SEKARANG, sebelum ada await. Kalau tombol ditekan dua kali berdekatan (atau Telegram
+  // mengirim callback dua kali), tap kedua tidak menemukan pilihan lagi, jadi email tidak terkirim dobel.
   if (pending && pending.kind === kind && Date.now() - pending.ts <= TPL_PICK_TTL_MS) tplPending.delete(uid);
   await safeAnswer(ctx);
-  if (isFeatureMaintenance('fix') && !isOwner(uid)) {
-    try { await ctx.deleteMessage(); } catch {}
-    return ctx.reply(featureMaintenanceReply('fix'), { parse_mode: 'HTML' });
-  }
+  if (isFeatureMaintenance('fix') && !isOwner(uid)) { try { await ctx.deleteMessage(); } catch {} return ctx.reply(featureMaintenanceReply('fix'), { parse_mode: 'HTML' }); }
   if (!pending || pending.kind !== kind || Date.now() - pending.ts > TPL_PICK_TTL_MS) {
+    // Tap kedua (job sudah jalan) cukup diam. Hanya pilihan yang benar-benar basi yang diberi tahu.
     if (pending) {
       try { await ctx.answerCbQuery('Pilihan sudah kedaluwarsa. Kirim nomornya lagi.', { show_alert: true }); } catch {}
       try { await ctx.deleteMessage(); } catch {}
     }
     return;
   }
-  // ✅ FIX: pending.nomors selalu array sekarang. Fallback ke [pending.nomor] untuk sesi lama yang masih di memori pas bot belum restart.
-  const nomors = Array.isArray(pending.nomors)
-    ? pending.nomors
-    : (pending.nomor ? [pending.nomor] : []);
-  if (!nomors.length) return;
-
-  const gateOk = nomors.length > 1
-    ? await fixBatchGate(ctx, uid, nomors.length)
-    : await fixGate(ctx, uid);
-  if (!gateOk) { tplPending.set(uid, { ...pending, nomors }); return; }
-
+  const nomors = pending.nomors || [pending.nomor];
+  const gateOk = nomors.length > 1 ? await fixBatchGate(ctx, uid, nomors.length) : await fixGate(ctx, uid);
+  if (!gateOk) { tplPending.set(uid, pending); return; }
   try { await ctx.deleteMessage(); } catch {}
   if (slot === 'r') slot = String(1 + Math.floor(Math.random() * TPL_SLOT_COUNT));
-
   if (nomors.length > 1) {
-    runDetached(
-      () => doFixNomorBatch(ctx, uid, ctx.from.username, pending.chatId, nomors, pending.cmdMsgId, { kind, slot }),
-      'fix'
-    );
+    runDetached(() => doFixNomorBatch(ctx, uid, ctx.from.username, pending.chatId, nomors, pending.cmdMsgId, { kind, slot }), 'fix');
   } else {
-    runDetached(
-      () => doFixNomor(ctx, uid, ctx.from.username, pending.chatId, nomors[0], pending.cmdMsgId, { kind, slot }),
-      'fix'
-    );
+    runDetached(() => doFixNomor(ctx, uid, ctx.from.username, pending.chatId, nomors[0], pending.cmdMsgId, { kind, slot }), 'fix');
   }
 });
 
@@ -6210,6 +6195,26 @@ bot.command('infc', async (ctx) => {
 // ═══════════════════════════════════════════
 //  MAINTENANCE COMMANDS
 // ═══════════════════════════════════════════
+bot.command('freezevip', async (ctx) => {
+  if (!isOwner(ctx.from.id)) return ctx.reply('❌ Hanya owner.');
+  const f = getVipFreeze();
+  if (f.active) return ctx.reply('⚠️ Sudah dibekukan. Pakai /unfreezevip untuk cairin.', { parse_mode: 'HTML' });
+  const reason = ctx.message.text.split(/\s+/).slice(1).join(' ') || 'Freeze VIP';
+  writeDb(VIP_FREEZE_FILE, { active: true, reason, setAt: Date.now() });
+  await ctx.reply(`<blockquote>🧊 <b>VIP DIBEKUKAN</b>\n📋 Alasan: ${esc(reason)}\nSemua fitur (fix, cekbio, dll) tetap jalan normal.\nDurasi VIP user cuma dipause selama ini aktif.\n⏰ ${nowId()}</blockquote>`, { parse_mode: 'HTML' });
+});
+
+bot.command('unfreezevip', async (ctx) => {
+  if (!isOwner(ctx.from.id)) return ctx.reply('❌ Hanya owner.');
+  const f = getVipFreeze();
+  if (!f.active) return ctx.reply('⚠️ Belum ada freeze aktif.', { parse_mode: 'HTML' });
+  const downtimeMs = Date.now() - f.setAt;
+  const count = downtimeMs > 0 ? freezeFixExpiry(f.setAt, downtimeMs) : 0;
+  writeDb(VIP_FREEZE_FILE, { active: false, reason: '', setAt: 0 });
+  const min = Math.round(downtimeMs / 60000);
+  await ctx.reply(`<blockquote>✅ <b>VIP DICAIRKAN</b>\n🧊 Durasi ${count} user dimundurkan ${min} menit (nggak kepotong selama dibekukan).\n⏰ ${nowId()}</blockquote>`, { parse_mode: 'HTML' });
+});
+
 bot.command('mtc', async (ctx) => {
   if (!isOwner(ctx.from.id)) return ctx.reply('❌ Hanya owner.');
   const parts = ctx.message.text.split(/\s+/).slice(1);
@@ -6233,8 +6238,7 @@ bot.command('mt', async (ctx) => {
   if (FEATURE_LABELS[arg]) {
     const result = setFeatureMaintenance(arg, false);
     const label = esc(FEATURE_LABELS[arg].toUpperCase());
-    const freeze = result.frozenUsers ? `\n🧊 Waktu VIP ${result.frozenUsers} user dibekukan ${result.downtimeMin} menit.` : '';
-    await ctx.reply(`<blockquote>✅ <b>${label} SELESAI</b>${freeze}\n⏰ ${nowId()}</blockquote>`, { parse_mode: 'HTML' });
+    await ctx.reply(`<blockquote>✅ <b>${label} SELESAI</b>\n⏰ ${nowId()}</blockquote>`, { parse_mode: 'HTML' });
     await notifyChannel(`<blockquote>✅ <b>${label} ONLINE KEMBALI</b>\n⏰ ${nowId()}</blockquote>`);
     return;
   }
@@ -6958,8 +6962,8 @@ bot.command('backup', async (ctx) => {
         }
       } catch {}
 
-      // Gambar QRIS pembayaran manual (assets/qris.jpg) dan sesi WhatsApp pembayaran (sessions/pay_*)
-      for (const dir of ['assets', 'sessions']) {
+      // Hanya aset QRIS yang ikut backup. Folder sessions sengaja tidak disertakan.
+      for (const dir of ['assets']) {
         try {
           const full = path.join(process.cwd(), dir);
           if (fs.existsSync(full) && fs.statSync(full).isDirectory()) archive.directory(full, dir);
@@ -7001,7 +7005,7 @@ bot.command('backup', async (ctx) => {
     await bot.telegram.deleteMessage(waiting.chat.id, waiting.message_id);
     await ctx.replyWithDocument(
       { source: zipBuf, filename: `backup_${new Date().toISOString().slice(0,10)}.zip` },
-      { caption: `<blockquote>✅ <b>BACKUP BERHASIL</b>\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n📦 Kode bot, config, QRIS (assets), sesi WA pembayaran (sessions), dan folder database sudah dikemas${lightBackup ? '\n⚠️ Ukuran terlalu besar, foto bukti transfer tidak ikut. Ambil manual dari database/manual_proofs.' : ''}\n⏰ ${nowId()}</blockquote>`, parse_mode: 'HTML' }
+      { caption: `<blockquote>✅ <b>BACKUP BERHASIL</b>\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n📦 Kode bot, config, QRIS (assets), dan folder database sudah dikemas. Folder session tidak disertakan${lightBackup ? '\n⚠️ Ukuran terlalu besar, foto bukti transfer tidak ikut. Ambil manual dari database/manual_proofs.' : ''}\n⏰ ${nowId()}</blockquote>`, parse_mode: 'HTML' }
     );
   } catch (e) {
     try { await bot.telegram.deleteMessage(waiting.chat.id, waiting.message_id); } catch {}

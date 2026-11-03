@@ -2,11 +2,5 @@
   "active": false,
   "reason": "",
   "setAt": 1793534723136,
-  "features": {
-    "fix": {
-      "active": true,
-      "reason": "Sedang maintenance",
-      "setAt": 1793535949482
-    }
-  }
+  "features": {}
 }
