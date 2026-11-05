@@ -1,3 +1,6 @@
 {
-  "active": false
+  "active": true,
+  "discount": 10,
+  "expiresAt": 1793877137066,
+  "hoursLeft": 24
 }
