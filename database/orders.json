@@ -24,31 +24,5 @@
       "tgNotifiedAt": 1792511746769,
       "tgWarnedAt": 1792511871927
     }
-  },
-  "ORD7366236417MW2ZG4GW7WU": {
-    "userId": 7366236417,
-    "username": "Gtyuklmm",
-    "firstName": "Cristian",
-    "chatId": 7366236417,
-    "msgId": 45610,
-    "amount": 450,
-    "checkAmount": 450,
-    "productKey": "fix_1",
-    "productLabel": "Fix Merah 1 Hari",
-    "duration": "1 Hari",
-    "createdAt": 1793849118347,
-    "gateway": "manual",
-    "gwRef": null,
-    "manual": {
-      "status": "waiting_confirm",
-      "expiresAt": 1793852716064,
-      "proofFile": "database/manual_proofs/ORD7366236417MW2ZG4GW7WU.jpg",
-      "proofAt": 1793849514733,
-      "proofHash": "42f103bfbdee5e822f87b732b4f713374d0e28825bda0eff14b29709c481637d",
-      "dupOf": null,
-      "waNotifiedAt": null,
-      "tgNotifiedAt": 1793849523015,
-      "tgWarnedAt": 1793849640257
-    }
   }
 }
