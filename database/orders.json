@@ -24,5 +24,49 @@
       "tgNotifiedAt": 1792511746769,
       "tgWarnedAt": 1792511871927
     }
+  },
+  "ORD8322357657MWE52VX13YS": {
+    "userId": 8322357657,
+    "username": null,
+    "firstName": "MR X",
+    "chatId": 8322357657,
+    "msgId": 60441,
+    "amount": 500,
+    "checkAmount": 500,
+    "productKey": "fix_1",
+    "productLabel": "Fix Merah 1 Hari",
+    "duration": "1 Hari",
+    "createdAt": 1794523706292,
+    "gateway": "manual",
+    "gwRef": null,
+    "manual": {
+      "status": "waiting_confirm",
+      "expiresAt": 1794527304085,
+      "proofFile": "database/manual_proofs/ORD8322357657MWE52VX13YS.jpg",
+      "proofAt": 1794523805202,
+      "proofHash": "3a6aa61f8624a39fc10d9f7e1af61f9439fb98b65996f11b2b5bfbcb0c5bae4c",
+      "dupOf": null,
+      "waNotifiedAt": 1794523809537,
+      "tgNotifiedAt": 1794523813203
+    }
+  },
+  "ORD7550377572MWELGNR5ITK": {
+    "userId": 7550377572,
+    "username": null,
+    "firstName": "Friz",
+    "chatId": 7550377572,
+    "msgId": 61445,
+    "amount": 500,
+    "checkAmount": 500,
+    "productKey": "fix_1",
+    "productLabel": "Fix Merah 1 Hari",
+    "duration": "1 Hari",
+    "createdAt": 1794551223414,
+    "gateway": "manual",
+    "gwRef": null,
+    "manual": {
+      "status": "awaiting_proof",
+      "expiresAt": 1794554820545
+    }
   }
 }
