@@ -50,23 +50,23 @@
       "tgNotifiedAt": 1794523813203
     }
   },
-  "ORD7550377572MWELGNR5ITK": {
-    "userId": 7550377572,
-    "username": null,
-    "firstName": "Friz",
-    "chatId": 7550377572,
-    "msgId": 61445,
-    "amount": 500,
-    "checkAmount": 500,
-    "productKey": "fix_1",
-    "productLabel": "Fix Merah 1 Hari",
-    "duration": "1 Hari",
-    "createdAt": 1794551223414,
+  "ORD9182192094MWG17DQEKC0": {
+    "userId": 9182192094,
+    "username": "lepinihdek",
+    "firstName": "lepi nokos",
+    "chatId": 9182192094,
+    "msgId": 64586,
+    "amount": 1000,
+    "checkAmount": 1000,
+    "productKey": "free_plus",
+    "productLabel": "FREE PLUS (Sender Bebas)",
+    "duration": "5 Hari",
+    "createdAt": 1794638130551,
     "gateway": "manual",
     "gwRef": null,
     "manual": {
       "status": "awaiting_proof",
-      "expiresAt": 1794554820545
+      "expiresAt": 1794641727686
     }
   }
 }
