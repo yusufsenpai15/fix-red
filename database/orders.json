@@ -49,24 +49,5 @@
       "waNotifiedAt": 1794523809537,
       "tgNotifiedAt": 1794523813203
     }
-  },
-  "ORD9182192094MWG17DQEKC0": {
-    "userId": 9182192094,
-    "username": "lepinihdek",
-    "firstName": "lepi nokos",
-    "chatId": 9182192094,
-    "msgId": 64586,
-    "amount": 1000,
-    "checkAmount": 1000,
-    "productKey": "free_plus",
-    "productLabel": "FREE PLUS (Sender Bebas)",
-    "duration": "5 Hari",
-    "createdAt": 1794638130551,
-    "gateway": "manual",
-    "gwRef": null,
-    "manual": {
-      "status": "awaiting_proof",
-      "expiresAt": 1794641727686
-    }
   }
 }
