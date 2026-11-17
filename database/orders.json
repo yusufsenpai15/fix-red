@@ -49,5 +49,30 @@
       "waNotifiedAt": 1794523809537,
       "tgNotifiedAt": 1794523813203
     }
+  },
+  "ORD8709869460MWJVVE1R6C2": {
+    "userId": 8709869460,
+    "username": "susuppya",
+    "firstName": "ᯓ 𝙨𝙪𝙨𝙪𝙥 𝐞𝐥 𝐧𝐢𝐧𝐚",
+    "chatId": 8709869460,
+    "msgId": 71574,
+    "amount": 500,
+    "checkAmount": 500,
+    "productKey": "fix_1",
+    "productLabel": "Fix Merah 1 Hari",
+    "duration": "1 Hari",
+    "createdAt": 1794871037047,
+    "gateway": "manual",
+    "gwRef": null,
+    "manual": {
+      "status": "waiting_confirm",
+      "expiresAt": 1794874634847,
+      "proofFile": "database/manual_proofs/ORD8709869460MWJVVE1R6C2.jpg",
+      "proofAt": 1794871044292,
+      "proofHash": "ec4f3f5df8a33822e2d3a805f02ec0cb3c0310bddfe82d69228f3f757d0c0f6c",
+      "dupOf": null,
+      "waNotifiedAt": 1794871048711,
+      "tgNotifiedAt": 1794871051057
+    }
   }
 }
