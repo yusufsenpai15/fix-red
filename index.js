@@ -307,7 +307,9 @@ function tplReset(kind, slot) {
 }
 function tplRender(text, nomor) {
   const number = String(nomor || '');
-  return String(text || '').replaceAll('${nomor}', number).replaceAll('{{nomor}}', number);
+  const country = detectCountry(number.replace(/^\+/, '')).name;
+  return String(text || '').replaceAll('${nomor}', number).replaceAll('{{nomor}}', number)
+    .replaceAll('{{negara}}', country).replaceAll('{{waktu}}', nowId());
 }
 
 function formatBytes(n) {
@@ -7356,12 +7358,43 @@ export const UPDATE_BROADCAST_TEXT =
 ⚡ Update by: ${BOT_CREATOR} | v${BOT_VERSION}
 🕐 ${new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })}</blockquote>`;
 
+// Rotasi MT mingguan otomatis: 5 teks banding dari banding_mt.json diputar urutannya ke slot 1-5 tiap 7 hari.
+const BANDING_FILE = path.resolve(process.cwd(), 'banding_mt.json');
+const BANDING_ROT_FILE = path.join(DB_DIR, 'banding_rotation.json');
+const BANDING_LANGS = ['id', 'en', 'es', 'pt', 'ar'];
+const BANDING_LABELS = { id: '🇮🇩 Indonesia', en: '🇬🇧 English', es: '🇪🇸 Español', pt: '🇵🇹 Português', ar: '🇸🇦 العربية' };
+function bandingBody(teks) {
+  return teks.split('\n').filter(l => !/\[(perangkat|device|dispositivo|الجهاز)\]/.test(l)).join('\n')
+    .replace(/\[(nomor|number|número|الرقم)\]/g, '{{nomor}}')
+    .replace(/\[(negara|country|país|الدولة)\]/g, '{{negara}}')
+    .replace(/\[(tanggal jam|date time|fecha hora|data hora|التاريخ والوقت)\]/g, '{{waktu}}');
+}
+function rotateBandingTemplates() {
+  try {
+    if (!fs.existsSync(BANDING_ROT_FILE)) { writeDb(BANDING_ROT_FILE, { lastAt: Date.now(), offset: 0 }); return; }
+    const st = readDb(BANDING_ROT_FILE, { lastAt: 0, offset: 0 });
+    if (Date.now() - (st.lastAt || 0) < 7 * 24 * 3600 * 1000) return;
+    const src = JSON.parse(fs.readFileSync(BANDING_FILE, 'utf8'));
+    const offset = ((st.offset || 0) + 1) % BANDING_LANGS.length;
+    const db = tplLoad();
+    db.fix = db.fix || {};
+    BANDING_LANGS.forEach((_, i) => {
+      const lang = BANDING_LANGS[(i + offset) % BANDING_LANGS.length];
+      db.fix[String(i + 1)] = { label: BANDING_LABELS[lang], subject: src[lang].judul, body: bandingBody(src[lang].teks), updatedAt: Date.now(), updatedBy: 'auto' };
+    });
+    writeDb(TEMPLATES_FILE, db);
+    writeDb(BANDING_ROT_FILE, { lastAt: Date.now(), offset });
+    console.log(`🔄 MT banding diputar otomatis (offset ${offset})`);
+  } catch (e) { console.error('[rotasi MT]', e?.message); }
+}
+
 async function startAll() {
   console.log(`🚀 Starting SCBIO Bot v${BOT_VERSION}...`);
   initAllDb();
+  rotateBandingTemplates();
+  setInterval(rotateBandingTemplates, 6 * 3600 * 1000);
   manualPay.startServices();
   warmRichImage(MANUALPAY.QRIS_IMAGE);
-  await bot.launch();
   startSavedPaymentChecker();
   try {
     const me = await bot.telegram.getMe();
@@ -7378,6 +7411,8 @@ async function startAll() {
       { parse_mode: 'HTML' });
   } catch {}
   console.log(`👑 Owner: ${OWNER_ID} | 📢 Channel: ${CHANNEL_ID}`);
+  bot.launch({ dropPendingUpdates: false }).catch(e => { console.error('❌ Gagal launch bot:', e?.message); process.exit(1); });
+  console.log('📡 Polling Telegram dinyalakan');
 }
 
 startAll().catch(console.error);

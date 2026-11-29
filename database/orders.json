@@ -74,55 +74,5 @@
       "waNotifiedAt": 1794871048711,
       "tgNotifiedAt": 1794871051057
     }
-  },
-  "ORD8761505040MWZX2F3IGUQ": {
-    "userId": 8761505040,
-    "username": null,
-    "firstName": "God",
-    "chatId": 8761505040,
-    "msgId": 103908,
-    "amount": 500,
-    "checkAmount": 500,
-    "productKey": "fix_1",
-    "productLabel": "Fix Merah 1 Hari",
-    "duration": "1 Hari",
-    "createdAt": 1795840504153,
-    "gateway": "manual",
-    "gwRef": null,
-    "manual": {
-      "status": "waiting_confirm",
-      "expiresAt": 1795844101230,
-      "proofFile": "database/manual_proofs/ORD8761505040MWZX2F3IGUQ.jpg",
-      "proofAt": 1795840590938,
-      "proofHash": "0844dc6f7434c81071ec46f4361d9b5554b4407e04dbd2f66e927fee29f9df35",
-      "dupOf": null,
-      "waNotifiedAt": 1795840595554,
-      "tgNotifiedAt": 1795840599001
-    }
-  },
-  "ORD8761505040MWZXDU33DU7": {
-    "userId": 8761505040,
-    "username": null,
-    "firstName": "God",
-    "chatId": 8761505040,
-    "msgId": 103936,
-    "amount": 500,
-    "checkAmount": 500,
-    "productKey": "fix_1",
-    "productLabel": "Fix Merah 1 Hari",
-    "duration": "1 Hari",
-    "createdAt": 1795841035987,
-    "gateway": "manual",
-    "gwRef": null,
-    "manual": {
-      "status": "waiting_confirm",
-      "expiresAt": 1795844633871,
-      "proofFile": "database/manual_proofs/ORD8761505040MWZXDU33DU7.jpg",
-      "proofAt": 1795841044750,
-      "proofHash": "02b8dc6a56ecae2fdf9b0787cec1ac8493f75e8e3d667c7de65051328f446644",
-      "dupOf": null,
-      "waNotifiedAt": 1795841049909,
-      "tgNotifiedAt": 1795841052817
-    }
   }
 }

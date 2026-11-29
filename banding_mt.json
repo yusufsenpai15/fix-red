@@ -1,0 +1,22 @@
+{
+  "id": {
+    "judul": "Banding: Login tidak tersedia",
+    "teks": "Halo tim WhatsApp,\n\nSaya mohon bantuan terkait error \"Login tidak tersedia\" di nomor saya. Error ini muncul terus saat mencoba login.\n\nNomor: [nomor]\nNegara: [negara]\nPerangkat: [perangkat]\nWaktu pertama error: [tanggal jam]\n\nMohon ditinjau dan dibuka kembali aksesnya. Terima kasih."
+  },
+  "en": {
+    "judul": "Appeal: Login unavailable",
+    "teks": "Hello WhatsApp Team,\n\nI need help with the \"Login unavailable\" error on my number. It keeps appearing whenever I try to log in.\n\nNumber: [number]\nCountry: [country]\nDevice: [device]\nFirst error: [date time]\n\nPlease review and restore my access. Thank you."
+  },
+  "es": {
+    "judul": "Apelación: Inicio de sesión no disponible",
+    "teks": "Hola equipo de WhatsApp,\n\nNecesito ayuda con el error \"Inicio de sesión no disponible\" en mi número. Aparece cada vez que intento iniciar sesión.\n\nNúmero: [número]\nPaís: [país]\nDispositivo: [dispositivo]\nPrimer error: [fecha hora]\n\nPor favor, revisen mi caso y restablezcan el acceso. Gracias."
+  },
+  "pt": {
+    "judul": "Recurso: Login indisponível",
+    "teks": "Olá equipe do WhatsApp,\n\nPreciso de ajuda com o erro \"Login indisponível\" no meu número. Ele aparece sempre que tento entrar.\n\nNúmero: [número]\nPaís: [país]\nDispositivo: [dispositivo]\nPrimeiro erro: [data hora]\n\nPor favor, analisem e restaurem meu acesso. Obrigado."
+  },
+  "ar": {
+    "judul": "استئناف: تسجيل الدخول غير متاح",
+    "teks": "مرحباً فريق واتساب،\n\nأحتاج مساعدة بخصوص رسالة الخطأ \"تسجيل الدخول غير متاح\" على رقمي. تظهر الرسالة في كل مرة أحاول فيها تسجيل الدخول.\n\nالرقم: [الرقم]\nالدولة: [الدولة]\nالجهاز: [الجهاز]\nأول ظهور للخطأ: [التاريخ والوقت]\n\nأرجو مراجعة حسابي وإعادة فتح الوصول. شكراً لكم."
+  }
+}

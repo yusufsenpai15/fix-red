@@ -1,10 +1,40 @@
 {
   "__v": 2,
   "fix": {
+    "1": {
+      "label": "🇮🇩 Indonesia",
+      "subject": "Banding: Login tidak tersedia",
+      "body": "Halo tim WhatsApp,\n\nSaya mohon bantuan terkait error \"Login tidak tersedia\" di nomor saya. Error ini muncul terus saat mencoba login.\n\nNomor: {{nomor}}\nNegara: {{negara}}\nWaktu pertama error: {{waktu}}\n\nMohon ditinjau dan dibuka kembali aksesnya. Terima kasih.",
+      "updatedAt": 1795920373538,
+      "updatedBy": null
+    },
+    "2": {
+      "label": "🇬🇧 English",
+      "subject": "Appeal: Login unavailable",
+      "body": "Hello WhatsApp Team,\n\nI need help with the \"Login unavailable\" error on my number. It keeps appearing whenever I try to log in.\n\nNumber: {{nomor}}\nCountry: {{negara}}\nFirst error: {{waktu}}\n\nPlease review and restore my access. Thank you.",
+      "updatedAt": 1795920373538,
+      "updatedBy": null
+    },
     "3": {
-      "body": "Dear WhatsApp support center.\nI would like to report about my number get login not available, i need this number for working and business, many important things on my WhatsApp account.\nPlease fix this problem and let me log in to my own account,\n+${nomor} \nRegards.",
-      "updatedAt": 1793401774922,
-      "updatedBy": 8709869460
+      "label": "🇪🇸 Español",
+      "subject": "Apelación: Inicio de sesión no disponible",
+      "body": "Hola equipo de WhatsApp,\n\nNecesito ayuda con el error \"Inicio de sesión no disponible\" en mi número. Aparece cada vez que intento iniciar sesión.\n\nNúmero: {{nomor}}\nPaís: {{negara}}\nPrimer error: {{waktu}}\n\nPor favor, revisen mi caso y restablezcan el acceso. Gracias.",
+      "updatedAt": 1795920373538,
+      "updatedBy": null
+    },
+    "4": {
+      "label": "🇵🇹 Português",
+      "subject": "Recurso: Login indisponível",
+      "body": "Olá equipe do WhatsApp,\n\nPreciso de ajuda com o erro \"Login indisponível\" no meu número. Ele aparece sempre que tento entrar.\n\nNúmero: {{nomor}}\nPaís: {{negara}}\nPrimeiro erro: {{waktu}}\n\nPor favor, analisem e restaurem meu acesso. Obrigado.",
+      "updatedAt": 1795920373538,
+      "updatedBy": null
+    },
+    "5": {
+      "label": "🇸🇦 العربية",
+      "subject": "استئناف: تسجيل الدخول غير متاح",
+      "body": "مرحباً فريق واتساب،\n\nأحتاج مساعدة بخصوص رسالة الخطأ \"تسجيل الدخول غير متاح\" على رقمي. تظهر الرسالة في كل مرة أحاول فيها تسجيل الدخول.\n\nالرقم: {{nomor}}\nالدولة: {{negara}}\nأول ظهور للخطأ: {{waktu}}\n\nأرجو مراجعة حسابي وإعادة فتح الوصول. شكراً لكم.",
+      "updatedAt": 1795920373538,
+      "updatedBy": null
     }
   }
 }
