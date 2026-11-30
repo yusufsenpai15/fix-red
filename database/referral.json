@@ -9,13 +9,16 @@
   },
   "7476689521": {
     "referredBy": "8581834378",
-    "joinedAt": 1790578069646
+    "joinedAt": 1790578069646,
+    "referredUsers": [
+      "8581834378",
+      "7634993289"
+    ],
+    "totalEarned": 6
   },
   "8581834378": {
-    "referredUsers": [
-      "7476689521"
-    ],
-    "totalEarned": 3
+    "referredBy": "7476689521",
+    "joinedAt": 1795958730974
   },
   "8965476122": {
     "referredBy": "8098293436",
@@ -406,6 +409,20 @@
   "7036798700": {
     "referredUsers": [
       "8627454358"
+    ],
+    "totalEarned": 3
+  },
+  "7634993289": {
+    "referredBy": "7476689521",
+    "joinedAt": 1795958775551
+  },
+  "7438681161": {
+    "referredBy": "8837945341",
+    "joinedAt": 1795967430314
+  },
+  "8837945341": {
+    "referredUsers": [
+      "7438681161"
     ],
     "totalEarned": 3
   }
