@@ -844,8 +844,17 @@ async function sendForwardTest() {
   for (const raw of fwTargets()) {
     try {
       const jid = await resolveForwardTarget(pay.sock, raw);
-      await withTimeout(pay.sock.sendMessage(jid, { text: `Tes forward bukti TF (abaikan)\n\n${caption}`, __keepStyle: true }), 30000);
-      out.push(`OK terkirim: ${raw.length > 40 ? raw.slice(0, 37) + '...' : raw}`);
+      // Gambar uji dibuat dari sharp supaya jalur kirim FOTO ikut teruji (teks saja tidak cukup).
+      let testImg = null;
+      try {
+        const sharp = (await import('sharp')).default;
+        testImg = await sharp({ create: { width: 480, height: 200, channels: 3, background: '#1d4ed8' } }).png().toBuffer();
+      } catch {}
+      const body = testImg
+        ? { image: testImg, caption: `Tes forward bukti TF (abaikan)\n\n${caption}`, __keepStyle: true }
+        : { text: `Tes forward bukti TF (abaikan)\n\n${caption}`, __keepStyle: true };
+      await withTimeout(pay.sock.sendMessage(jid, body), 45000);
+      out.push(`OK terkirim${testImg ? ' (gambar)' : ' (teks, gambar uji gagal dibuat)'}: ${raw.length > 40 ? raw.slice(0, 37) + '...' : raw}`);
     } catch (e) { out.push(`GAGAL ${raw.length > 40 ? raw.slice(0, 37) + '...' : raw}: ${String(e?.message || e).slice(0, 100)}`); }
   }
   if (!out.length) out.push('Tidak ada tujuan di config.js');
@@ -1239,7 +1248,7 @@ function stopPayWA(wipe = false) {
 let baileysLib = null;
 async function loadBaileys() {
   if (baileysLib) return baileysLib;
-  const names = [CFG.MANUALPAY_BAILEYS_MODULE, 'baileys-pay', '@whiskeysockets/baileys'].filter((n, i, a) => n && a.indexOf(n) === i);
+  const names = [CFG.MANUALPAY_BAILEYS_MODULE, '@whiskeysockets/baileys'].filter((n, i, a) => n && a.indexOf(n) === i);
   let lastErr;
   for (const name of names) {
     try {
@@ -1267,7 +1276,8 @@ async function connectPayWA(notifyChatId = null) {
   const number = botNumber();
   const { state, saveCreds } = await useMultiFileAuthState(payWaSessionDir());
   let version;
-  try { ({ version } = await fetchLatestBaileysVersion()); } catch {}
+  try { ({ version } = await baileys.fetchLatestWaWebVersion({ timeout: 10000 })); }
+  catch { try { ({ version } = await fetchLatestBaileysVersion()); } catch {} }
 
   const sock = makeWASocket({
     ...(version ? { version } : {}),

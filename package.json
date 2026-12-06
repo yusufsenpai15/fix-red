@@ -26,8 +26,7 @@
   },
   "optionalDependencies": {
     "@coflyn/scrapr": "https://codeload.github.com/coflyn/scrapr/tar.gz/refs/heads/main",
-    "@whiskeysockets/baileys": "npm:@sakataa/baileys@latest",
-    "baileys-pay": "npm:ourin-baileys@^9.0.11",
+    "@whiskeysockets/baileys": "6.7.24",
     "jimp": "^1.6.1"
   }
 }

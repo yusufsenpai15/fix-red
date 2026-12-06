@@ -13,3 +13,13 @@
 - Jadwal #43: restart mingguan Minggu 04:00 WIB (hanya saat online).
 - Repo GitHub: yusufsenpai15/fix-red branch main, AI auto backup aktif.
 - Aturan kerja: restart setelah update kode. Jangan ubah startup command untuk file utama, pakai set_startup_variables.
+- Library WA pembayaran: @itsliaaa/baileys@0.5.6 (alias baileys-pay dan @whiskeysockets/baileys di package.json). Tag latest ourin-baileys adalah placeholder 0.0.1-security, jadi jangan pakai npm:ourin-baileys@latest. Maintainer itsliaaa hanya sync upstream sejak 0.5.3.
+- manualpay.js requestPair: fetchLatestWaWebVersion dulu, fallback fetchLatestBaileysVersion. config.js WA_PAIRING_CODE = '' (kode pairing acak).
+- Rotasi MT (banding_mt.json -> slot 1-5) di index.js, state database/banding_rotation.json. Jalan saat startup lalu tiap 6 jam, rotasi nyata tiap 7 hari.
+- STATUS (terbaru): ourin-baileys di npm kini hanya punya versi 0.0.0-stage dan 0.0.1-security (placeholder). Versi 9.0.21 TIDAK ada di registry (ETARGET). Jadi library WA pembayaran belum punya paket yang valid.
+- package.json: optionalDependencies @whiskeysockets/baileys dan baileys-pay = npm:ourin-baileys@9.0.21 (perlu diganti). package-lock.json sudah dihapus.
+- @itsliaaa/baileys@0.5.6 gagal jalan: butuh better-sqlite3 (dari @itsliaaa/starforge) yang tidak terpasang.
+- Aplikasi saat ini TIDAK berjalan (panel mode maintenance). Startup command tidak diubah.
+- UPDATE: library WA sekarang @whiskeysockets/baileys 7.1.0 (resmi, package.json ^7.1.0). ourin-baileys dan @itsliaaa/baileys sudah tidak dipakai. manualpay.js loadBaileys hanya mencoba MANUALPAY_BAILEYS_MODULE lalu @whiskeysockets/baileys.
+- Bot aktif setelah restart (Bot @FixRedSupbot aktif). Pairing WA pembayaran belum dijalankan: owner perlu ketik /paywa di Telegram.
+- BUG FORWARD BUKTI KE SALURAN: Baileys 7.x mengirim gambar ke saluran (@newsletter) dan server menolak dengan ack 479 (smax-invalid), tapi bot tetap mencatat "diteruskan". Solusi: pakai @whiskeysockets/baileys 6.7.24 (sudah di package.json). /paywa fwtes sekarang juga mengirim gambar uji. Verifikasi di saluran asli masih perlu dilakukan owner.

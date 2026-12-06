@@ -130,7 +130,7 @@ const MANUALPAY_FORWARD_BRAND = 'FIX RED SZUP';
 // BOT_BRAND dipakai di sapaan /start dan kartu struk. Kosong = netral.
 const BOT_BRAND = 'SpsXnina';
 // Kode pairing WhatsApp custom untuk sender (8 karakter, huruf besar atau angka). Kosong = kode acak dari WhatsApp.
-const WA_PAIRING_CODE = 'SUSUPPYA';
+const WA_PAIRING_CODE = '';
 
 export {
   BOT_BRAND, WA_PAIRING_CODE,
