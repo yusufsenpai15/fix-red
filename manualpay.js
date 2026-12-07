@@ -493,9 +493,53 @@ function phoneNumberFromJid(jid) {
   return user ? normNum(user) : null;
 }
 
+// LID yang sudah terbukti milik owner / dipelajari dari event WhatsApp. Disimpan di database supaya tahan restart.
+const learnedLid = new Map(); // lid user -> nomor HP
+const lidUserOf = (jid) => String(jid || '').split('@')[0].split(':')[0];
+function persistedLidOwners() {
+  const v = readJson(SETTINGS_FILE, {}).lidOwners;
+  return v && typeof v === 'object' ? v : {};
+}
+function rememberLidOwner(lidJid, number) {
+  const u = lidUserOf(lidJid);
+  if (!u || !number) return;
+  learnedLid.set(u, number);
+  try {
+    const st = readJson(SETTINGS_FILE, {});
+    const cur = st.lidOwners && typeof st.lidOwners === 'object' ? st.lidOwners : {};
+    if (cur[u] === number) return;
+    cur[u] = number;
+    writeJson(SETTINGS_FILE, { ...st, lidOwners: cur });
+  } catch (e) { console.warn('[manualpay] gagal simpan LID owner:', e?.message || e); }
+}
+function learnContact(c) {
+  try {
+    if (!c || typeof c !== 'object') return;
+    const pairs = [[c.lid, c.id], [c.id, c.phoneNumber || c.pn], [c.lid, c.jid], [c.lid, c.pn]];
+    for (const [a, b] of pairs) {
+      if (typeof a === 'string' && typeof b === 'string' && a.endsWith('@lid') && isDirectPhoneJid(b)) {
+        const n = phoneNumberFromJid(b);
+        if (n) learnedLid.set(lidUserOf(a), n);
+      }
+    }
+  } catch {}
+}
+
 async function resolveJidFromSocket(sock, jid) {
   if (!jid || typeof jid !== 'string') return null;
   if (!jid.endsWith('@lid')) return jid;
+
+  // 0) peta yang sudah dipelajari / terbukti sebelumnya
+  const known = learnedLid.get(lidUserOf(jid)) || persistedLidOwners()[lidUserOf(jid)];
+  if (known) return toJid(known);
+
+  // 0b) mapping LID bawaan Baileys v7 di key store sesi
+  try {
+    const u = lidUserOf(jid);
+    const got = await sock?.authState?.keys?.get?.('lid-mapping', [`${u}_reverse`]);
+    const pn = got?.[`${u}_reverse`];
+    if (pn) return `${String(pn).split('@')[0].split(':')[0]}@s.whatsapp.net`;
+  } catch {}
 
   // Ikuti pola resolver pada SC referensi: signalRepository/repository, lalu contacts store.
   try {
@@ -521,10 +565,10 @@ async function resolveJidFromSocket(sock, jid) {
   return null;
 }
 
-function rememberSent(messageId, orderId) {
+function rememberSent(messageId, orderId, to = null) {
   if (!messageId) return;
   const map = readJson(MANUALPAY.MSGMAP_FILE, {});
-  map[messageId] = { orderId, at: Date.now() };
+  map[messageId] = { orderId, at: Date.now(), ...(to ? { to: normNum(to) } : {}) };
   const keys = Object.keys(map);
   if (keys.length > 300) {
     keys.sort((a, b) => map[a].at - map[b].at).slice(0, keys.length - 300).forEach(k => delete map[k]);
@@ -532,6 +576,8 @@ function rememberSent(messageId, orderId) {
   try { writeJson(MANUALPAY.MSGMAP_FILE, map); } catch {}
 }
 const sentOrderOf = (messageId) => (messageId ? readJson(MANUALPAY.MSGMAP_FILE, {})[messageId]?.orderId || null : null);
+// Nomor owner yang menerima pesan bot ini (hanya ada kalau pesan dikirim lewat notifyOwnerWA)
+const sentToOf = (messageId) => (messageId ? readJson(MANUALPAY.MSGMAP_FILE, {})[messageId]?.to || null : null);
 
 function buildOwnerCaption(id, o) {
   const m = o.manual || {};
@@ -617,7 +663,7 @@ export async function notifyOwnerWA(orderId) {
     for (const n of ownerNumbers()) {
       try {
         const ids = await sendOrderRequest(pay.sock, toJid(n), image, caption, orderId, ext, o);
-        ids.forEach(id => rememberSent(id, orderId));
+        ids.forEach(id => rememberSent(id, orderId, n));
         if (ids.length) delivered++;
       } catch (e) {
         console.error(`[manualpay] gagal kirim ke WA ${n}:`, e?.message || e);
@@ -1004,6 +1050,12 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
     if (seenMsg.size > 1000) seenMsg.delete(seenMsg.keys().next().value);
   }
 
+  // Centang biru seperti autoread di sc_mornye: semua DM masuk ditandai terbaca SEBELUM cek owner,
+  // jadi tetap biru walau identitas pengirim (LID) belum bisa di-resolve ke nomor HP.
+  if (CFG.MANUALPAY_AUTOREAD !== false) {
+    try { await sock.readMessages([msg.key]); } catch {}
+  }
+
   const m = unwrapMessage(msg.message);
   if (!m) return;
   const { buttonId, text, stanzaId, quotedText } = parseIncoming(m);
@@ -1017,7 +1069,17 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
   const { rawJids, ids } = await collectJidInfo(sock, msg);
 
   const owners = ownerNumbers();
-  const matchedOwner = [...ids].find(n => owners.includes(n)) || null;
+  let matchedOwner = [...ids].find(n => owners.includes(n)) || null;
+  // Fallback LID: pesan @lid yang MEMBALAS pesan yang bot kirim sendiri ke nomor owner (ID pesan acak, tercatat
+  // di msgmap beserta nomor tujuannya) terbukti dari owner. LID-nya disimpan supaya pesan berikutnya langsung dikenali.
+  if (!matchedOwner && remoteJid.endsWith('@lid') && stanzaId) {
+    const sentTo = sentToOf(stanzaId);
+    if (sentTo && owners.includes(sentTo)) {
+      matchedOwner = sentTo;
+      rememberLidOwner(remoteJid, sentTo);
+      console.log('[manualpay] LID owner dipelajari dari balasan pesan bot');
+    }
+  }
   const ownerMatch = Boolean(matchedOwner);
   const quotedOrderId = (quotedText.match(ORDER_ID_RE)?.[0] || '').toUpperCase() || null;
   const repliedOrderId = stanzaId ? sentOrderOf(stanzaId) : null;
@@ -1038,10 +1100,9 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
     console.warn(`[manualpay] pesan diabaikan: ownerMatch=false, replyMapMatch=${Boolean(repliedOrderId)}, quotedOrderPresent=${Boolean(quotedOrderId)}, lidPresent=${rawJids.some(j => j.endsWith('@lid'))}, remoteAltPresent=${Boolean(msg.key?.remoteJidAlt)}, type=${upsertType}`);
     return;
   }
+  // Balas ke nomor HP owner kalau chat masih berupa LID (paling kompatibel di semua versi Baileys)
+  if (ownerMatch && chat.endsWith('@lid') && matchedOwner) chat = toJid(matchedOwner);
   if (ownerMatch) trustedChats.add(chat);
-
-  // Centang biru: tandai pesan owner sudah dibaca bot (seperti autoread di Furina)
-  try { await sock.readMessages([msg.key]); } catch {}
 
   const by = `WA:${matchedOwner || [...ids][0] || 'owner'}`;
   const sendOptions = chat === remoteJid ? { quoted: msg } : undefined;
@@ -1125,6 +1186,12 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
 export function attachPaySocket(sock) {
   if (!sock?.ev?.on || wiredSockets.has(sock)) return;
   wiredSockets.add(sock);
+  try {
+    sock.ev.on('contacts.upsert', (list) => { for (const c of list || []) learnContact(c); });
+    sock.ev.on('contacts.update', (list) => { for (const c of list || []) learnContact(c); });
+    sock.ev.on('chats.phoneNumberShare', (e) => learnContact({ lid: e?.lid, jid: e?.jid }));
+    sock.ev.on('lid-mapping.update', (e) => learnContact({ lid: e?.lid, pn: e?.pn }));
+  } catch {}
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
     if (type && !['notify', 'append'].includes(type)) {
       console.log(`[manualpay] messages.upsert dilewati: type=${type}`);
@@ -1248,7 +1315,7 @@ function stopPayWA(wipe = false) {
 let baileysLib = null;
 async function loadBaileys() {
   if (baileysLib) return baileysLib;
-  const names = [CFG.MANUALPAY_BAILEYS_MODULE, '@whiskeysockets/baileys'].filter((n, i, a) => n && a.indexOf(n) === i);
+  const names = [CFG.MANUALPAY_BAILEYS_MODULE, '@whiskeysockets/baileys', 'baileys-pay'].filter((n, i, a) => n && a.indexOf(n) === i);
   let lastErr;
   for (const name of names) {
     try {
