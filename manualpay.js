@@ -785,6 +785,26 @@ async function resolveForwardTarget(sock, raw) {
   return jid;
 }
 
+
+const libLabel = () => (baileysLib ? `${baileysLib.name}@${baileysLib.version}` : 'belum dimuat');
+
+/** Cek apakah nomor bot WA benar-benar OWNER/ADMIN saluran. Kirim ke saluran tanpa hak admin sering "sukses" palsu. */
+async function channelRoleNote(sock, jid) {
+  if (!jid.endsWith('@newsletter')) return '';
+  try {
+    const meta = await withTimeout(sock.newsletterMetadata('jid', jid), 15000);
+    const role = String(meta?.viewer_metadata?.role ?? meta?.viewerMetadata?.role ?? meta?.role ?? '').toUpperCase();
+    const name = meta?.name || meta?.thread_metadata?.name?.text || '';
+    if (!role) return ` | role nomor bot tidak terbaca${name ? ` (${name})` : ''}`;
+    if (role === 'OWNER' || role === 'ADMIN') return ` | role: ${role}${name ? ` (${name})` : ''}`;
+    return ` | PERINGATAN role nomor bot = ${role}, bukan ADMIN/OWNER saluran WA, pesan tidak akan muncul. Jadikan nomor bot admin saluran (bukan admin bot Telegram)`;
+  } catch (e) {
+    const msg = String(e?.message || e);
+    const bad = /JSON|Unexpected token/i.test(msg);
+    return ` | gagal baca info saluran: ${msg.slice(0, 60)}${bad ? ` | library ${libLabel()} tidak cocok untuk fitur saluran WA, pakai library standar (lihat MANUALPAY_BAILEYS_MODULE)` : ''}`;
+  }
+}
+
 const readForwardState = () => { const d = readJson(FORWARD_FILE, {}); return { queue: Array.isArray(d.queue) ? d.queue : [], done: d.done && typeof d.done === 'object' ? d.done : {} }; };
 function writeForwardState(st) {
   const keys = Object.keys(st.done);
@@ -842,7 +862,9 @@ async function forwardOne(item) {
   for (const raw of fwTargets()) {
     try {
       const jid = await resolveForwardTarget(sock, raw);
-      await withTimeout(sock.sendMessage(jid, { image, caption, __keepStyle: true }), 45000);
+      const sent = await withTimeout(sock.sendMessage(jid, { image, caption, __keepStyle: true }), 45000);
+      if (!sent?.key?.id) console.warn(`[manualpay] forward ke ${jid}: library tidak mengembalikan ID pesan (${libLabel()}), belum tentu masuk`);
+      else console.log(`[manualpay] forward ke ${jid} terkirim, id=${sent.key.id} (${libLabel()})`);
       report.ok.push(raw.length > 28 ? `${raw.slice(0, 25)}...` : raw);
     } catch (e) {
       report.failed.push({ where: raw.length > 40 ? `${raw.slice(0, 37)}...` : raw, error: String(e?.message || e).slice(0, 100) });
@@ -873,9 +895,10 @@ async function checkForwardTargets() {
   const targets = fwTargets();
   if (!targets.length) lines.push('Tujuan: belum ada (isi MANUALPAY_FORWARD_TARGETS di config.js)');
   for (const raw of targets) {
-    try { const jid = await resolveForwardTarget(pay.sock, raw); lines.push(`OK ${jid.endsWith('@newsletter') ? 'saluran' : jid.endsWith('@g.us') ? 'grup' : 'nomor'}: ${jid}`); }
+    try { const jid = await resolveForwardTarget(pay.sock, raw); lines.push(`OK ${jid.endsWith('@newsletter') ? 'saluran' : jid.endsWith('@g.us') ? 'grup' : 'nomor'}: ${jid}${await channelRoleNote(pay.sock, jid)}`); }
     catch (e) { lines.push(`GAGAL ${raw.length > 40 ? raw.slice(0, 37) + '...' : raw}: ${String(e?.message || e).slice(0, 100)}`); }
   }
+  lines.push(`Library: ${libLabel()}`);
   lines.push(`Status: ${fwStatusOn() ? `aktif, ${fwViewers().length} penonton` : 'nonaktif'}`);
   const st = readForwardState();
   lines.push(`Antrean forward: ${st.queue.length}`);
@@ -899,11 +922,13 @@ async function sendForwardTest() {
       const body = testImg
         ? { image: testImg, caption: `Tes forward bukti TF (abaikan)\n\n${caption}`, __keepStyle: true }
         : { text: `Tes forward bukti TF (abaikan)\n\n${caption}`, __keepStyle: true };
-      await withTimeout(pay.sock.sendMessage(jid, body), 45000);
-      out.push(`OK terkirim${testImg ? ' (gambar)' : ' (teks, gambar uji gagal dibuat)'}: ${raw.length > 40 ? raw.slice(0, 37) + '...' : raw}`);
+      const sent = await withTimeout(pay.sock.sendMessage(jid, body), 45000);
+      const ack = sent?.key?.id ? `id=${sent.key.id}` : 'TANPA ID PESAN, belum tentu masuk';
+      out.push(`OK terkirim${testImg ? ' (gambar)' : ' (teks, gambar uji gagal dibuat)'} [${ack}]: ${raw.length > 40 ? raw.slice(0, 37) + '...' : raw}${await channelRoleNote(pay.sock, jid)}`);
     } catch (e) { out.push(`GAGAL ${raw.length > 40 ? raw.slice(0, 37) + '...' : raw}: ${String(e?.message || e).slice(0, 100)}`); }
   }
   if (!out.length) out.push('Tidak ada tujuan di config.js');
+  out.push(`Library: ${libLabel()}`);
   return out;
 }
 
@@ -1309,8 +1334,8 @@ function stopPayWA(wipe = false) {
   if (wipe) { try { fs.rmSync(payWaSessionDir(), { recursive: true, force: true }); } catch {} }
 }
 
-// Library WhatsApp untuk socket pembayaran. Urutan: MANUALPAY_BAILEYS_MODULE di config.js (kalau diisi),
-// lalu "baileys-pay" (alias ourin-baileys, library yang sama dengan RimuruMD), lalu library bawaan bot.
+// Library WhatsApp untuk socket pembayaran. Urutan SAMA dengan bot utama (index.js importBaileys):
+// MANUALPAY_BAILEYS_MODULE di config.js (kalau diisi), lalu @whiskeysockets/baileys (fork Sakata), lalu baileys-pay.
 // Socket ini harus MEMBACA pesan owner, sedangkan sender cekbio cuma mengirim, jadi library-nya dipisah.
 let baileysLib = null;
 async function loadBaileys() {
@@ -1343,15 +1368,15 @@ async function connectPayWA(notifyChatId = null) {
   const number = botNumber();
   const { state, saveCreds } = await useMultiFileAuthState(payWaSessionDir());
   let version;
-  try { ({ version } = await baileys.fetchLatestWaWebVersion({ timeout: 10000 })); }
-  catch { try { ({ version } = await fetchLatestBaileysVersion()); } catch {} }
+  try { ({ version } = await fetchLatestBaileysVersion()); }
+  catch { try { ({ version } = await baileys.fetchLatestWaWebVersion({ timeout: 10000 })); } catch {} }
 
   const sock = makeWASocket({
     ...(version ? { version } : {}),
     auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, D.BAILEYS_LOG) },
     logger: payLog,
     printQRInTerminal: false,
-    browser: ['Ubuntu', 'Chrome', '22.04.4'],
+    browser: ['Ubuntu', 'Chrome', '20.0.04'],
     // Setelan sama dengan RimuruMD dan sender cekbio (yang terbukti jalan)
     syncFullHistory: false,
     markOnlineOnConnect: false,

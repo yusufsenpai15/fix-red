@@ -419,7 +419,6 @@ function renderServerMonitorHtml(frame = 0) {
     const p = Math.max(0, Math.min(100, Math.round(j.progress || 0)));
     return `📱 <code>${esc(sensorPhone(j.nomor || '-'))}</code> · <b>${p}%</b>\n<code>${monBar(p, 10)}</code> ${esc(j.status || 'Memproses')} · ${fmtDur(j.elapsedMs || 0)}`;
   }).join('\n');
-  const watchCount = (() => { try { return fwList(0, true).length; } catch { return 0; } })();
   return [
     `${spin} 📡 <b>REALTIME SERVER MONITOR</b>`,
     `🤖 <b>${esc(BOT_USERNAME || BOT_USERNAME_STATIC)}</b> · 🟢 Uptime <b>${esc(formatUptime(s.uptimeSec))}</b>`,
@@ -436,7 +435,7 @@ function renderServerMonitorHtml(frame = 0) {
     fixRows || '  tidak ada job Fix aktif  ',
     '▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬',
     `🔍 Cek Bio <b>${s.activeCekbio}</b> aktif · Queue <b>${s.cekbioQueue}</b>`,
-    `📬 Reply IMAP <b>${s.pendingFixReplies}</b> watcher · 📡 Pantau nomor <b>${watchCount}</b>`,
+    `📬 Reply IMAP <b>${s.pendingFixReplies}</b> watcher`,
     `⏱ ${nowId()}`,
   ].join('\n');
 }
