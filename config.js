@@ -97,7 +97,7 @@ const DEVELOPER_URL   = 'https://t.me/susuppya';
 // ===== MANUAL PAYMENT (QRIS pribadi + bukti TF, ACC lewat WhatsApp) =====
 // Nomor bot WA yang mengirim permintaan ACC ke owner. Pairing: ketik /paywa di Telegram (owner).
 const MANUALPAY_BOT_NUMBER = '6285711470387'; 
-const MANUALPAY_OWNER_NUMBERS = ['6285220594354'];
+const MANUALPAY_OWNER_NUMBERS = ['62895356336040'];
 const MANUALPAY_BAILEYS_MODULE = '';
 // true = bot menghapus sesi enkripsi otomatis kalau pesan owner gagal dibaca. Disarankan false, pakai /paywa fixsession kalau perlu.
 const MANUALPAY_AUTOHEAL = false;
