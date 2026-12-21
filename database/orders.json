@@ -74,5 +74,31 @@
       "waNotifiedAt": 1794871048711,
       "tgNotifiedAt": 1794871051057
     }
+  },
+  "ORD9254108185MXWKRAZQE9Y": {
+    "userId": 9254108185,
+    "username": null,
+    "firstName": "Kahfrul Ahmad",
+    "chatId": 9254108185,
+    "msgId": 144823,
+    "amount": 10000,
+    "checkAmount": 10000,
+    "productKey": "fix_perm",
+    "productLabel": "Akses Permanen",
+    "duration": "Permanen ♾️",
+    "createdAt": 1797815213268,
+    "gateway": "manual",
+    "gwRef": null,
+    "manual": {
+      "status": "waiting_confirm",
+      "expiresAt": 1797818811110,
+      "proofFile": "database/manual_proofs/ORD9254108185MXWKRAZQE9Y.jpg",
+      "proofAt": 1797815903442,
+      "proofHash": "6d63724c131cfefca2200ba68e7bb7b3c4296ce51be3a303b3c4512847b92d67",
+      "dupOf": null,
+      "waNotifiedAt": null,
+      "tgNotifiedAt": 1797815909585,
+      "tgWarnedAt": 1797816024070
+    }
   }
 }
