@@ -1039,9 +1039,9 @@ const durLabel = (sec) => { sec = Math.floor(sec); const d = Math.floor(sec / 86
 
 function waMenu() {
   return `📋 *MENU OWNER WA*\n\n` +
-    `*Pembayaran*\n> *list* : order yang menunggu\n> *acc ORDERID* : setujui\n> *tolak ORDERID alasan* : tolak\n> *cek ORDERID* : detail order\n\n` +
-    `*Laporan*\n> *stat* [hari|7|30|semua] : ringkasan transaksi\n> *riwayat* [jumlah] : transaksi terakhir\n\n` +
-    `*Sistem*\n> *ping* : cek respons bot\n> *status* : kondisi bot WA\n> *fwcek* : cek tujuan forward\n> *fwtes* : tes kirim ke tujuan forward\n> *tes* : tes koneksi\n\n` +
+    `*💳 Pembayaran*\n> *list* : order yang menunggu\n> *acc ORDERID* / *tolak ORDERID alasan*\n> *accsemua* : ACC semua yang menunggu (minta konfirmasi)\n> *bukti ORDERID* : kirim ulang foto bukti\n> *cek ORDERID* : detail order\n> *cari kata* : cari order/user/produk\n\n` +
+    `*📊 Laporan*\n> *stat* [hari|7|30|semua] : ringkasan\n> *grafik* [7|14|30] : grafik pemasukan\n> *riwayat* [jumlah] : transaksi terakhir\n> *top* [jumlah] : pembeli terbanyak\n> *laporan on|off|sekarang* : laporan otomatis 21.00 WIB\n\n` +
+    `*⚙️ Sistem*\n> *ping* / *status*\n> *backup* : kirim zip database\n> *fwcek* / *fwtes* : cek dan tes forward\n> *fwulang ORDERID* : kirim ulang forward bukti\n> *tes* : tes koneksi\n\n` +
     `Bisa juga lewat tombol ACC/TOLAK pada pesan bukti.`;
 }
 
@@ -1099,8 +1099,105 @@ function waCekOrder(rest) {
     (h?.approvedBy ? `\n> Di-ACC oleh: ${h.approvedBy}` : '') + (h?.rejectReason ? `\n> Alasan tolak: ${h.rejectReason}` : '');
 }
 
-/** Return true kalau perintah dikenali dan sudah dibalas */
-async function waExtraCommand(kw, rest, say) {
+const WA_PREF_FILE = path.join('database', 'manualpay_wa_pref.json');
+const waPref = () => ({ autoLaporan: false, lastLaporan: '', ...readJson(WA_PREF_FILE, {}) });
+const saveWaPref = (patch) => writeJson(WA_PREF_FILE, { ...waPref(), ...patch });
+
+function findProofFile(id) {
+  try {
+    const f = fs.readdirSync(MANUALPAY.PROOF_DIR).find(x => x.toUpperCase().startsWith(`${id}.`));
+    return f ? path.join(MANUALPAY.PROOF_DIR, f) : null;
+  } catch { return null; }
+}
+
+const histTime = (x) => x.approvedAt || x.updatedAt || x.createdAt || 0;
+const buyerName = (x) => (x.username ? '@' + x.username : String(x.userId || '-'));
+
+function dailyRevenue(n) {
+  const days = [];
+  for (let i = n - 1; i >= 0; i--) days.push({ key: wibDay(Date.now() - i * 86400000), total: 0, count: 0 });
+  for (const x of D.getHistoryEntries()) {
+    if (x.status !== 'PAID') continue;
+    const d = days.find(v => v.key === wibDay(histTime(x)));
+    if (d) { d.total += Number(x.amount || 0); d.count++; }
+  }
+  return days;
+}
+
+/** Grafik batang pemasukan harian (tanpa teks di gambar supaya aman di server tanpa font; angka ada di caption). */
+async function revenueChartPng(days) {
+  const sharp = (await import('sharp')).default;
+  const W = 900, H = 420, L = 40, R = 40, T = 40, B = 40;
+  const max = Math.max(1, ...days.map(d => d.total));
+  const bw = (W - L - R) / days.length;
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const y = T + ((H - T - B) * i) / 4; g += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="#1e293b" stroke-width="1"/>`; }
+  days.forEach((d, i) => {
+    const h = Math.max(3, ((H - T - B) * d.total) / max);
+    const x = L + i * bw + bw * 0.15, w = bw * 0.7, y = H - B - h;
+    const color = i === days.length - 1 ? '#22c55e' : d.total ? '#3b82f6' : '#334155';
+    g += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="6" fill="${color}"/>`;
+  });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" rx="18" fill="#0f172a"/>${g}</svg>`;
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
+async function buildBackupZip() {
+  const { default: archiver } = await import('archiver');
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    const ar = archiver('zip', { zlib: { level: 9 } });
+    ar.on('data', c => chunks.push(c));
+    ar.on('end', () => resolve(Buffer.concat(chunks)));
+    ar.on('error', reject);
+    for (const f of fs.readdirSync('database')) if (f.endsWith('.json')) ar.file(path.join('database', f), { name: `database/${f}` });
+    ar.finalize();
+  });
+}
+
+function waTop(n) {
+  const k = Math.max(1, Math.min(15, parseInt(n, 10) || 5));
+  const m = new Map();
+  for (const x of D.getHistoryEntries()) {
+    if (x.status !== 'PAID') continue;
+    const key = buyerName(x), cur = m.get(key) || { n: 0, sum: 0 };
+    cur.n++; cur.sum += Number(x.amount || 0); m.set(key, cur);
+  }
+  const rows = [...m.entries()].sort((a, b) => b[1].sum - a[1].sum).slice(0, k);
+  if (!rows.length) return 'Belum ada transaksi berhasil.';
+  return `🏆 *TOP ${rows.length} PEMBELI*\n\n` + rows.map(([name, v], i) => `${i + 1}. ${name}\n   ${v.n}x beli · ${rp(v.sum)}`).join('\n');
+}
+
+function waCari(q) {
+  const kw = String(q || '').trim().toLowerCase();
+  if (!kw) return 'ℹ️ Format: *cari kata* (ID order, username, user ID, atau nama produk)';
+  const hits = D.getHistoryEntries().filter(x => `${x.orderId} ${x.username || ''} ${x.userId || ''} ${x.productLabel || ''}`.toLowerCase().includes(kw))
+    .sort((a, b) => histTime(b) - histTime(a)).slice(0, 10);
+  if (!hits.length) return `Tidak ada hasil untuk "${q}".`;
+  return `🔍 *HASIL "${q}"* (${hits.length})\n\n` + hits.map(x => `> \`${x.orderId}\` ${x.status || '-'}\n   ${x.productLabel || '-'} · ${rp(x.amount)} · ${buyerName(x)}`).join('\n');
+}
+
+let waSchedulerTimer = null;
+/** Laporan harian otomatis ke WA owner jam 21.00 WIB (kalau diaktifkan dengan "laporan on"). */
+function startWaScheduler() {
+  if (waSchedulerTimer) return;
+  waSchedulerTimer = setInterval(async () => {
+    try {
+      const pref = waPref();
+      if (!pref.autoLaporan || !pay || pay.status !== 'connected') return;
+      const hm = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
+      const today = wibDay(Date.now());
+      if (hm < '21:00' || pref.lastLaporan === today) return;
+      saveWaPref({ lastLaporan: today });
+      for (const n of ownerNumbers()) await pay.sock.sendMessage(toJid(n), { text: `🌙 *LAPORAN HARIAN*\n\n${waStats('hari')}` });
+    } catch (e) { console.error('[manualpay] laporan otomatis gagal:', e?.message || e); }
+  }, 60000);
+  waSchedulerTimer.unref?.();
+}
+
+/** Return true kalau perintah dikenali dan sudah dibalas. ctx = { sock, chat, msg, by, sendOptions } */
+async function waExtraCommand(kw, rest, say, ctx = {}) {
+  const idOf = (r) => (String(r || '').match(ORDER_ID_RE)?.[0] || '').toUpperCase();
   switch (kw) {
     case 'menu': case 'help': case 'bantuan': await say(waMenu()); return true;
     case 'ping': { const t0 = Date.now(); await say(`🏓 Pong! Bot aktif ${durLabel((Date.now() - WA_BOOT_AT) / 1000)} (${Date.now() - t0} ms)`); return true; }
@@ -1108,8 +1205,83 @@ async function waExtraCommand(kw, rest, say) {
     case 'stat': case 'statistik': await say(waStats(rest)); return true;
     case 'riwayat': case 'history': await say(waRiwayat(rest)); return true;
     case 'cek': await say(waCekOrder(rest)); return true;
+    case 'cari': await say(waCari(rest)); return true;
+    case 'top': await say(waTop(rest)); return true;
     case 'fwcek': await say('⏳ Mengecek tujuan forward...'); await say((await checkForwardTargets()).join('\n')); return true;
     case 'fwtes': await say('⏳ Mengirim tes ke tujuan forward...'); await say('*TES FORWARD*\n' + (await sendForwardTest()).join('\n')); return true;
+
+    case 'bukti': {
+      const id = idOf(rest);
+      if (!id) { await say('ℹ️ Format: *bukti ORDERID*'); return true; }
+      const file = findProofFile(id);
+      if (!file) { await say(`❌ Bukti \`${id}\` tidak ditemukan (bukti dihapus otomatis setelah ${MANUALPAY.PROOF_KEEP_DAYS} hari).`); return true; }
+      await ctx.sock.sendMessage(ctx.chat, { image: fs.readFileSync(file), caption: `🧾 Bukti transfer \`${id}\`` }, ctx.sendOptions);
+      return true;
+    }
+
+    case 'grafik': case 'chart': {
+      const n = Math.max(3, Math.min(30, parseInt(rest, 10) || 7));
+      const days = dailyRevenue(n);
+      const total = days.reduce((a, d) => a + d.total, 0);
+      const lines = days.map(d => `${d.key.slice(5)}  ${rp(d.total)} (${d.count}x)`).join('\n');
+      const caption = `📈 *PEMASUKAN ${n} HARI*\n\n${lines}\n\n💰 Total: *${rp(total)}*`;
+      try {
+        const png = await revenueChartPng(days);
+        await ctx.sock.sendMessage(ctx.chat, { image: png, caption }, ctx.sendOptions);
+      } catch (e) { console.error('[manualpay] grafik gagal:', e?.message || e); await say(caption); }
+      return true;
+    }
+
+    case 'backup': {
+      await say('⏳ Menyiapkan backup database...');
+      const buf = await buildBackupZip();
+      if (buf.length > 90 * 1024 * 1024) { await say('❌ Backup terlalu besar untuk dikirim lewat WhatsApp.'); return true; }
+      const stamp = wibDay(Date.now());
+      await ctx.sock.sendMessage(ctx.chat, { document: buf, fileName: `backup-database-${stamp}.zip`, mimetype: 'application/zip', caption: `💾 Backup database ${stamp} (${(buf.length / 1048576).toFixed(2)} MB)` }, ctx.sendOptions);
+      return true;
+    }
+
+    case 'laporan': {
+      const a = String(rest || '').trim().toLowerCase();
+      if (a === 'on' || a === 'aktif') { saveWaPref({ autoLaporan: true }); await say('✅ Laporan harian otomatis *aktif*. Dikirim tiap hari sekitar 21.00 WIB.'); }
+      else if (a === 'off' || a === 'mati') { saveWaPref({ autoLaporan: false }); await say('✅ Laporan harian otomatis *dimatikan*.'); }
+      else if (a === 'sekarang' || a === 'now') await say(`🌙 *LAPORAN*\n\n${waStats('hari')}`);
+      else await say(`ℹ️ Laporan otomatis: *${waPref().autoLaporan ? 'aktif' : 'nonaktif'}*\nPakai: *laporan on*, *laporan off*, atau *laporan sekarang*`);
+      return true;
+    }
+
+    case 'accsemua': {
+      const waiting = Object.entries(D.getOrders()).filter(([, o]) => isManualOrder(o) && o.manual?.status === 'waiting_confirm').map(([id]) => id);
+      if (!waiting.length) { await say('✅ Tidak ada order yang menunggu ACC.'); return true; }
+      if (!/^(ya|yes|konfirmasi)$/i.test(String(rest || '').trim())) {
+        await say(`⚠️ *${waiting.length} order* menunggu ACC:\n${waiting.slice(0, 15).map(id => `> \`${id}\``).join('\n')}\n\nPeriksa buktinya dulu (*bukti ORDERID*). Kalau yakin semua valid, ketik *accsemua ya*.`);
+        return true;
+      }
+      let ok = 0; const fail = [];
+      for (const id of waiting) {
+        try { const r = await manualApprove(id, ctx.by || 'WA:owner'); if (r.ok) ok++; else fail.push(`${id} (${r.error || '?'})`); }
+        catch (e) { fail.push(`${id} (error)`); }
+        await new Promise(r => setTimeout(r, 800));
+      }
+      await say(`✅ ACC massal selesai: *${ok}* berhasil${fail.length ? `, ${fail.length} gagal:\n${fail.map(f => `> ${f}`).join('\n')}` : ''}`);
+      return true;
+    }
+
+    case 'fwulang': {
+      const id = idOf(rest);
+      if (!id) { await say('ℹ️ Format: *fwulang ORDERID*'); return true; }
+      if (!fwEnabled()) { await say('ℹ️ Forward belum aktif (isi MANUALPAY_FORWARD_TARGETS di config.js).'); return true; }
+      const live = D.getOrders()[id];
+      const h = D.getHistoryEntries().find(x => String(x?.orderId || '').toUpperCase() === id);
+      const src = live || h;
+      if (!src) { await say(`❌ Order \`${id}\` tidak ditemukan.`); return true; }
+      if (h && h.status !== 'PAID') { await say(`⚠️ Order \`${id}\` berstatus ${h.status}, hanya order PAID yang bisa di-forward.`); return true; }
+      const st = readForwardState(); delete st.done[id]; st.queue = st.queue.filter(q => q.orderId !== id); writeForwardState(st);
+      queueForward(id, { ...src, manual: { proofFile: live?.manual?.proofFile || findProofFile(id) } });
+      await flushForwards();
+      await say(`📤 Forward ulang \`${id}\` diproses. Cek tujuan atau ketik *fwcek* untuk antrean.`);
+      return true;
+    }
     default: return false;
   }
 }
@@ -1234,8 +1406,19 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
 
   if (!buttonId) {
     const ct = String(text || '').replace(/^[\s\p{Extended_Pictographic}\p{Emoji_Component}\uFE0F\u200D]+/u, '').trim();
-    const em = ct.match(/^[.!/#]?(menu|help|bantuan|ping|status|stat|statistik|riwayat|history|cek|fwcek|fwtes)\b\s*([\s\S]*)$/i);
-    if (em && await waExtraCommand(em[1].toLowerCase(), em[2].trim(), say)) return;
+    const em = ct.match(/^[.!/#]?(menu|help|bantuan|ping|status|stat|statistik|riwayat|history|cek|cari|top|bukti|grafik|chart|backup|laporan|accsemua|fwulang|fwcek|fwtes)\b\s*([\s\S]*)$/i);
+    if (em) {
+      const react = (t) => sock.sendMessage(chat, { react: { text: t, key: msg.key } }).catch(() => {});
+      react('⏳');
+      try { sock.sendPresenceUpdate?.('composing', chat)?.catch?.(() => {}); } catch {}
+      try {
+        if (await waExtraCommand(em[1].toLowerCase(), em[2].trim(), say, { sock, chat, msg, by, sendOptions })) { react('✅'); return; }
+      } catch (e) {
+        console.error('[manualpay] command WA gagal:', e?.message || e);
+        react('❌');
+        return void say(`❌ Perintah gagal: ${String(e?.message || e).slice(0, 120)}`);
+      }
+    }
   }
 
   let action = null, orderId = null, reason = '';
@@ -1300,6 +1483,7 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
 export function attachPaySocket(sock) {
   if (!sock?.ev?.on || wiredSockets.has(sock)) return;
   wiredSockets.add(sock);
+  startWaScheduler();
   try {
     sock.ev.on('contacts.upsert', (list) => { for (const c of list || []) learnContact(c); });
     sock.ev.on('contacts.update', (list) => { for (const c of list || []) learnContact(c); });
@@ -1423,13 +1607,13 @@ function stopPayWA(wipe = false) {
   if (wipe) { try { fs.rmSync(payWaSessionDir(), { recursive: true, force: true }); } catch {} }
 }
 
-// Library WhatsApp untuk socket pembayaran. Urutan: MANUALPAY_BAILEYS_MODULE di config.js (kalau diisi),
-// lalu "ourin" (alias npm:@z-astral/baileys, library yang dipakai SC Ourin), lalu fork Sakata, lalu baileys-pay.
+// Library WhatsApp untuk socket pembayaran. Urutan SAMA dengan bot utama (index.js importBaileys):
+// MANUALPAY_BAILEYS_MODULE di config.js (kalau diisi), lalu @whiskeysockets/baileys (fork Sakata), lalu baileys-pay.
 // Socket ini harus MEMBACA pesan owner, sedangkan sender cekbio cuma mengirim, jadi library-nya dipisah.
 let baileysLib = null;
 async function loadBaileys() {
   if (baileysLib) return baileysLib;
-  const names = [CFG.MANUALPAY_BAILEYS_MODULE, 'ourin', '@whiskeysockets/baileys', 'baileys-pay'].filter((n, i, a) => n && a.indexOf(n) === i);
+  const names = [CFG.MANUALPAY_BAILEYS_MODULE, '@whiskeysockets/baileys', 'baileys-pay'].filter((n, i, a) => n && a.indexOf(n) === i);
   let lastErr;
   for (const name of names) {
     try {
@@ -1461,17 +1645,17 @@ async function connectPayWA(notifyChatId = null) {
   const number = botNumber();
   const { state, saveCreds } = await useMultiFileAuthState(payWaSessionDir());
   let version;
-  // Sama seperti SC Ourin: versi WA Web terbaru dulu, cadangan versi bawaan library
-  try { const w = await baileys.fetchLatestWaWebVersion?.(); if (w?.version) version = w.version; } catch {}
-  if (!version) { try { ({ version } = await fetchLatestBaileysVersion()); } catch {} }
+  // Sama dengan bot utama (Sakata): versi bawaan library dulu, cadangan WA Web terbaru
+  try { ({ version } = await fetchLatestBaileysVersion()); }
+  catch { try { const w = await baileys.fetchLatestWaWebVersion?.(); if (w?.version) version = w.version; } catch {} }
 
   const sock = makeWASocket({
     ...(version ? { version } : {}),
     auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, D.BAILEYS_LOG) },
     logger: payLog,
     printQRInTerminal: false,
-    browser: ['Ubuntu', 'Chrome', '22.04.4'],
-    // Setelan sama dengan SC Ourin (library ourin / @z-astral/baileys)
+    browser: ['Ubuntu', 'Chrome', '20.0.04'],
+    // Setelan sama dengan bot utama dan sender cekbio (Sakata)
     syncFullHistory: false,
     markOnlineOnConnect: false,
     generateHighQualityLinkPreview: false,
