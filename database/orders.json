@@ -100,31 +100,5 @@
       "tgNotifiedAt": 1797815909585,
       "tgWarnedAt": 1797816024070
     }
-  },
-  "ORD7135517481MXXDSL3LXY4": {
-    "userId": 7135517481,
-    "username": "Seelloreal",
-    "firstName": "SEELLO ||",
-    "chatId": 7135517481,
-    "msgId": 146055,
-    "amount": 500,
-    "checkAmount": 500,
-    "productKey": "fix_1",
-    "productLabel": "Fix Merah 1 Hari",
-    "duration": "1 Hari",
-    "createdAt": 1797863981993,
-    "gateway": "manual",
-    "gwRef": null,
-    "manual": {
-      "status": "waiting_confirm",
-      "expiresAt": 1797867579730,
-      "proofFile": "database/manual_proofs/ORD7135517481MXXDSL3LXY4.jpg",
-      "proofAt": 1797864033968,
-      "proofHash": "5b78c2c0e1a451efd5f51c5e56f449a419e3e4a6139c66a6caa940cdbc9ada76",
-      "dupOf": null,
-      "waNotifiedAt": 1798086587202,
-      "tgNotifiedAt": 1797864044052,
-      "tgWarnedAt": 1797864178501
-    }
   }
 }

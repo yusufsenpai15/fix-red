@@ -1330,12 +1330,6 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
     if (seenMsg.size > 1000) seenMsg.delete(seenMsg.keys().next().value);
   }
 
-  // Centang biru seperti autoread di sc_mornye: semua DM masuk ditandai terbaca SEBELUM cek owner,
-  // jadi tetap biru walau identitas pengirim (LID) belum bisa di-resolve ke nomor HP.
-  if (CFG.MANUALPAY_AUTOREAD !== false) {
-    try { await sock.readMessages([msg.key]); } catch {}
-  }
-
   const m = unwrapMessage(msg.message);
   if (!m) return;
   const { buttonId, text, stanzaId, quotedText } = parseIncoming(m);
@@ -1380,12 +1374,17 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
     console.warn(`[manualpay] pesan diabaikan: ownerMatch=false, replyMapMatch=${Boolean(repliedOrderId)}, quotedOrderPresent=${Boolean(quotedOrderId)}, lidPresent=${rawJids.some(j => j.endsWith('@lid'))}, remoteAltPresent=${Boolean(msg.key?.remoteJidAlt)}, type=${upsertType}`);
     return;
   }
+  // Auto read HANYA untuk pesan owner. Pesan orang lain dibiarkan belum dibaca.
+  if (CFG.MANUALPAY_AUTOREAD !== false) {
+    try { await sock.readMessages([msg.key]); } catch {}
+  }
   // Balas ke nomor HP owner kalau chat masih berupa LID (paling kompatibel di semua versi Baileys)
   if (ownerMatch && chat.endsWith('@lid') && matchedOwner) chat = toJid(matchedOwner);
   if (ownerMatch) trustedChats.add(chat);
 
   const by = `WA:${matchedOwner || [...ids][0] || 'owner'}`;
   const sendOptions = chat === remoteJid ? { quoted: msg } : undefined;
+  if (/ORDS[A-Z0-9]{8,}/i.test(JSON.stringify(msg.message || {}))) return; // order bot Suntik Sosmed
   const say = async (t) => {
     try { await sock.sendMessage(chat, { text: t }, sendOptions); }
     catch (e) { console.error('[manualpay] gagal mengirim respons ke owner:', e?.message || e); }
