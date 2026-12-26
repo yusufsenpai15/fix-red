@@ -593,22 +593,48 @@ function buildOwnerCaption(id, o) {
   t += `🕐 Bukti masuk : ${fmtTime(m.proofAt || Date.now())}\n`;
   if (m.dupOf) t += `\n⚠️ *Foto bukti ini sama persis dengan bukti order ${m.dupOf}.* Cek mutasi dulu sebelum ACC!\n`;
   t += `━━━━━━━━━━━━━━━━━━\n`;
-  t += `Balas foto ini dengan *acc* atau *tolak alasan*,\n`;
-  t += `atau pakai tombol ACC dan TOLAK di pesan berikutnya.`;
+  t += `Pilih tombol ✅ ACC atau ❌ TOLAK pada pesan konfirmasi WhatsApp.`;
   return t;
 }
 
 const ownerButtons = (orderId) => [
-  { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '✅ ACC', id: `mp_acc:${orderId}` }) },
-  { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '❌ TOLAK', id: `mp_rej:${orderId}` }) },
+  { label: '✅ ACC', id: `mp_acc:${orderId}` },
+  { label: '❌ TOLAK', id: `mp_rej:${orderId}` },
 ];
+
+// Selalu gunakan MessageBuilder bawaan fork Baileys yang terpasang.
+// Ini menghasilkan native-flow quick_reply yang dirender WhatsApp, bukan tombol legacy.
+async function sendNativeQuickReplies(sock, jid, { title, body, footer, buttons }) {
+  const loaded = await loadBaileys();
+  const mod = loaded?.mod || {};
+  const MB = mod.MB || mod.MessageBuilder;
+  const Button = MB?.Button || mod.Button;
+  if (typeof Button !== 'function') {
+    throw new Error('MessageBuilder Button tidak tersedia dari library Baileys yang aktif.');
+  }
+
+  let message = new Button(sock)
+    .setTitle(String(title || 'Konfirmasi'))
+    .setBody(String(body || 'Pilih tindakan.'))
+    .setFooter(String(footer || ''));
+  for (const item of buttons || []) {
+    message = message.addReply(String(item.label), String(item.id));
+  }
+  if (typeof message.send !== 'function') {
+    throw new Error('Builder quick_reply tidak memiliki method send().');
+  }
+  const sent = await message.send(jid);
+  if (!sent?.key?.id) {
+    throw new Error('Baileys tidak mengembalikan ID pesan tombol; status pengiriman tidak bisa dipastikan.');
+  }
+  return sent;
+}
 
 /**
  * Kirim permintaan ACC ke satu nomor owner dalam DUA pesan:
- *   1. foto bukti transfer + detail order (pesan biasa, pasti tampil)
- *   2. pesan tombol ACC / TOLAK yang me-reply foto itu
- * Dipisah karena sebagian fork Baileys membuang gambar kalau digabung dengan tombol interaktif.
- * Return daftar ID pesan yang berhasil terkirim (kosong kalau semuanya gagal).
+ *   1. foto bukti transfer + detail order
+ *   2. native-flow quick_reply ACC / TOLAK dengan Order ID yang sama
+ * Pemisahan ini menjaga lampiran foto dan tombol tetap kompatibel.
  */
 async function sendOrderRequest(sock, jid, image, caption, orderId, ext, o) {
   const sentIds = [];
@@ -628,20 +654,25 @@ async function sendOrderRequest(sock, jid, image, caption, orderId, ext, o) {
     if (photoMsg?.key?.id) sentIds.push(photoMsg.key.id);
   }
 
-  const text = photoMsg
-    ? `💳 *KONFIRMASI PEMBAYARAN*\n🆔 Order : \`${orderId}\`\n💰 Nominal : *${rp(o.amount)}*\n\nCek foto bukti di atas, lalu tekan tombol.\n_Tombol tidak muncul? Balas pesan ini dengan *acc* atau *tolak alasan*_`
-    : `${caption}\n\n⚠️ ${image ? 'Foto bukti gagal terkirim ke WhatsApp. Lihat buktinya di Telegram.' : 'File bukti tidak ditemukan di server.'}`;
-  const quoted = photoMsg ? { quoted: photoMsg } : undefined;
+  const body = photoMsg
+    ? `💳 *KONFIRMASI PEMBAYARAN*
+🆔 Order : \`${orderId}\`
+💰 Nominal : *${rp(o.amount)}*
 
-  let btnMsg = null;
-  try {
-    btnMsg = await sock.sendMessage(jid, { text, footer: 'SCBIO Pembayaran Manual', interactiveButtons: ownerButtons(orderId) }, quoted);
-  } catch (e) {
-    console.error('[manualpay] kirim tombol gagal, fallback teks biasa:', e?.message || e);
-    try { btnMsg = await sock.sendMessage(jid, { text }, quoted); }
-    catch (e2) { console.error('[manualpay] kirim teks konfirmasi gagal:', e2?.message || e2); }
-  }
-  if (btnMsg?.key?.id) sentIds.push(btnMsg.key.id);
+Cek foto bukti yang dikirim sebelumnya, lalu pilih tindakan.`
+    : `${caption}
+
+⚠️ ${image ? 'Foto bukti gagal terkirim ke WhatsApp. Lihat buktinya di Telegram.' : 'File bukti tidak ditemukan di server.'}`;
+
+  // Jangan menurunkan pesan menjadi teks biasa saat builder gagal.
+  // Kegagalan tercatat dan order tetap bisa diproses dari tombol Telegram.
+  const btnMsg = await sendNativeQuickReplies(sock, jid, {
+    title: 'Konfirmasi pembayaran',
+    body,
+    footer: 'SCBIO Pembayaran Manual',
+    buttons: ownerButtons(orderId),
+  });
+  sentIds.push(btnMsg.key.id);
   return sentIds;
 }
 
@@ -785,26 +816,6 @@ async function resolveForwardTarget(sock, raw) {
   return jid;
 }
 
-
-const libLabel = () => (baileysLib ? `${baileysLib.name}@${baileysLib.version}${baileysLib.realName ? ` (${baileysLib.realName})` : ''}${baileysLib.sakata ? ' (fork Sakata)' : ''}` : 'belum dimuat');
-
-/** Cek apakah nomor bot WA benar-benar OWNER/ADMIN saluran. Kirim ke saluran tanpa hak admin sering "sukses" palsu. */
-async function channelRoleNote(sock, jid) {
-  if (!jid.endsWith('@newsletter')) return '';
-  try {
-    const meta = await withTimeout(sock.newsletterMetadata('jid', jid), 15000);
-    const role = String(meta?.viewer_metadata?.role ?? meta?.viewerMetadata?.role ?? meta?.role ?? '').toUpperCase();
-    const name = meta?.name || meta?.thread_metadata?.name?.text || '';
-    if (!role) return ` | role nomor bot tidak terbaca${name ? ` (${name})` : ''}`;
-    if (role === 'OWNER' || role === 'ADMIN') return ` | role: ${role}${name ? ` (${name})` : ''}`;
-    return ` | PERINGATAN role nomor bot = ${role}, bukan ADMIN/OWNER saluran WA, pesan tidak akan muncul. Jadikan nomor bot admin saluran (bukan admin bot Telegram)`;
-  } catch (e) {
-    const msg = String(e?.message || e);
-    const bad = /JSON|Unexpected token/i.test(msg);
-    return ` | gagal baca info saluran: ${msg.slice(0, 60)}${bad ? ` | fungsi baca info saluran di library ${libLabel()} tidak jalan, role admin tidak bisa dicek otomatis, cek manual di WA` : ''}`;
-  }
-}
-
 const readForwardState = () => { const d = readJson(FORWARD_FILE, {}); return { queue: Array.isArray(d.queue) ? d.queue : [], done: d.done && typeof d.done === 'object' ? d.done : {} }; };
 function writeForwardState(st) {
   const keys = Object.keys(st.done);
@@ -862,9 +873,7 @@ async function forwardOne(item) {
   for (const raw of fwTargets()) {
     try {
       const jid = await resolveForwardTarget(sock, raw);
-      const sent = await withTimeout(sock.sendMessage(jid, { image, caption, __keepStyle: true }), 45000);
-      if (!sent?.key?.id) console.warn(`[manualpay] forward ke ${jid}: library tidak mengembalikan ID pesan (${libLabel()}), belum tentu masuk`);
-      else console.log(`[manualpay] forward ke ${jid} terkirim, id=${sent.key.id} (${libLabel()})`);
+      await withTimeout(sock.sendMessage(jid, { image, caption, __keepStyle: true }), 45000);
       report.ok.push(raw.length > 28 ? `${raw.slice(0, 25)}...` : raw);
     } catch (e) {
       report.failed.push({ where: raw.length > 40 ? `${raw.slice(0, 37)}...` : raw, error: String(e?.message || e).slice(0, 100) });
@@ -895,10 +904,9 @@ async function checkForwardTargets() {
   const targets = fwTargets();
   if (!targets.length) lines.push('Tujuan: belum ada (isi MANUALPAY_FORWARD_TARGETS di config.js)');
   for (const raw of targets) {
-    try { const jid = await resolveForwardTarget(pay.sock, raw); lines.push(`OK ${jid.endsWith('@newsletter') ? 'saluran' : jid.endsWith('@g.us') ? 'grup' : 'nomor'}: ${jid}${await channelRoleNote(pay.sock, jid)}`); }
+    try { const jid = await resolveForwardTarget(pay.sock, raw); lines.push(`OK ${jid.endsWith('@newsletter') ? 'saluran' : jid.endsWith('@g.us') ? 'grup' : 'nomor'}: ${jid}`); }
     catch (e) { lines.push(`GAGAL ${raw.length > 40 ? raw.slice(0, 37) + '...' : raw}: ${String(e?.message || e).slice(0, 100)}`); }
   }
-  lines.push(`Library: ${libLabel()}`);
   lines.push(`Status: ${fwStatusOn() ? `aktif, ${fwViewers().length} penonton` : 'nonaktif'}`);
   const st = readForwardState();
   lines.push(`Antrean forward: ${st.queue.length}`);
@@ -922,13 +930,11 @@ async function sendForwardTest() {
       const body = testImg
         ? { image: testImg, caption: `Tes forward bukti TF (abaikan)\n\n${caption}`, __keepStyle: true }
         : { text: `Tes forward bukti TF (abaikan)\n\n${caption}`, __keepStyle: true };
-      const sent = await withTimeout(pay.sock.sendMessage(jid, body), 45000);
-      const ack = sent?.key?.id ? `id=${sent.key.id}` : 'TANPA ID PESAN, belum tentu masuk';
-      out.push(`OK terkirim${testImg ? ' (gambar)' : ' (teks, gambar uji gagal dibuat)'} [${ack}]: ${raw.length > 40 ? raw.slice(0, 37) + '...' : raw}${await channelRoleNote(pay.sock, jid)}`);
+      await withTimeout(pay.sock.sendMessage(jid, body), 45000);
+      out.push(`OK terkirim${testImg ? ' (gambar)' : ' (teks, gambar uji gagal dibuat)'}: ${raw.length > 40 ? raw.slice(0, 37) + '...' : raw}`);
     } catch (e) { out.push(`GAGAL ${raw.length > 40 ? raw.slice(0, 37) + '...' : raw}: ${String(e?.message || e).slice(0, 100)}`); }
   }
   if (!out.length) out.push('Tidak ada tujuan di config.js');
-  out.push(`Library: ${libLabel()}`);
   return out;
 }
 
@@ -1031,259 +1037,20 @@ function waList() {
   return t;
 }
 
-// ───────────────────────── Fitur tambahan WhatsApp owner (menu, ping, status, stat, riwayat, cek, fwcek, fwtes) ─────────────────────────
-const WA_BOOT_AT = Date.now();
-const wibDay = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
-const wibTime = (ms) => new Date(ms).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-const durLabel = (sec) => { sec = Math.floor(sec); const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60); return `${d ? d + 'h ' : ''}${h}j ${m}m`; };
-
-function waMenu() {
-  return `📋 *MENU OWNER WA*\n\n` +
-    `*💳 Pembayaran*\n> *list* : order yang menunggu\n> *acc ORDERID* / *tolak ORDERID alasan*\n> *accsemua* : ACC semua yang menunggu (minta konfirmasi)\n> *bukti ORDERID* : kirim ulang foto bukti\n> *cek ORDERID* : detail order\n> *cari kata* : cari order/user/produk\n\n` +
-    `*📊 Laporan*\n> *stat* [hari|7|30|semua] : ringkasan\n> *grafik* [7|14|30] : grafik pemasukan\n> *riwayat* [jumlah] : transaksi terakhir\n> *top* [jumlah] : pembeli terbanyak\n> *laporan on|off|sekarang* : laporan otomatis 21.00 WIB\n\n` +
-    `*⚙️ Sistem*\n> *ping* / *status*\n> *backup* : kirim zip database\n> *fwcek* / *fwtes* : cek dan tes forward\n> *fwulang ORDERID* : kirim ulang forward bukti\n> *tes* : tes koneksi\n\n` +
-    `Bisa juga lewat tombol ACC/TOLAK pada pesan bukti.`;
+// ───── Auto read bisa dinyalakan/dimatikan (hanya berlaku untuk pesan owner) ─────
+const AUTOREAD_FILE = path.join('database', 'manualpay_autoread.json');
+function autoReadOn() {
+  const v = readJson(AUTOREAD_FILE, {}).on;
+  return typeof v === 'boolean' ? v : CFG.MANUALPAY_AUTOREAD !== false;
 }
-
-function waStatus() {
-  const mem = process.memoryUsage();
-  const orders = Object.values(D.getOrders()).filter(isManualOrder);
-  const waiting = orders.filter(o => o.manual?.status === 'waiting_confirm').length;
-  const st = readForwardState();
-  return `🤖 *STATUS BOT WA*\n\n` +
-    `> Nomor bot: +${botNumber() || '-'}\n> Koneksi: ${pay?.status || 'mati'}\n> Library: ${libLabel()}\n` +
-    `> Uptime: ${durLabel((Date.now() - WA_BOOT_AT) / 1000)}\n> RAM: ${(mem.rss / 1048576).toFixed(0)} MB\n` +
-    `> Order menunggu ACC: ${waiting}\n> Forward: ${fwTargets().length} tujuan, antrean ${st.queue.length}, Status WA ${fwStatusOn() ? 'aktif' : 'nonaktif'}`;
-}
-
-function waStats(arg = 'hari') {
-  const all = D.getHistoryEntries();
-  const a = String(arg || 'hari').toLowerCase();
-  const days = a === 'semua' || a === 'all' ? 0 : (a === 'hari' || a === 'today' || a === 'hari ini') ? 1 : (parseInt(a, 10) || 1);
-  const today = wibDay(Date.now());
-  const since = Date.now() - days * 86400000;
-  const list = all.filter(x => {
-    const t = x.approvedAt || x.updatedAt || x.createdAt || 0;
-    if (!days) return true;
-    return days === 1 ? wibDay(t) === today : t >= since;
-  });
-  const paid = list.filter(x => x.status === 'PAID');
-  const rev = paid.reduce((n, x) => n + Number(x.amount || 0), 0);
-  const cnt = (st) => list.filter(x => x.status === st).length;
-  const byProduct = {};
-  for (const x of paid) { const k = x.productLabel || '-'; byProduct[k] = (byProduct[k] || 0) + 1; }
-  const top = Object.entries(byProduct).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([k, v]) => `> ${k}: ${v}x`).join('\n') || '> -';
-  const label = !days ? 'Semua waktu' : days === 1 ? 'Hari ini' : `${days} hari terakhir`;
-  return `📊 *STATISTIK (${label})*\n\n> Berhasil: ${paid.length}\n> Ditolak: ${cnt('REJECTED')}\n> Kedaluwarsa: ${cnt('EXPIRED')}\n> Dibatalkan: ${cnt('CANCELLED')}\n💰 Pemasukan: *${rp(rev)}*\n\n*Produk terlaris*\n${top}`;
-}
-
-function waRiwayat(n) {
-  const k = Math.max(1, Math.min(20, parseInt(n, 10) || 5));
-  const list = [...D.getHistoryEntries()].sort((x, y) => (y.updatedAt || y.createdAt || 0) - (x.updatedAt || x.createdAt || 0)).slice(0, k);
-  if (!list.length) return 'Belum ada riwayat transaksi.';
-  return `🧾 *${list.length} TRANSAKSI TERAKHIR*\n\n` + list.map(x =>
-    `> \`${x.orderId}\` ${x.status || '-'}\n   ${x.productLabel || '-'} · ${rp(x.amount)}\n   ${x.username ? '@' + x.username : x.userId || '-'} · ${wibTime(x.updatedAt || x.createdAt || Date.now())}`).join('\n');
-}
-
-function waCekOrder(rest) {
-  const idm = String(rest || '').match(ORDER_ID_RE);
-  if (!idm) return 'ℹ️ Format: *cek ORDERID*';
-  const id = idm[0].toUpperCase();
-  const o = D.getOrders()[id];
-  const h = D.getHistoryEntries().find(x => String(x?.orderId || '').toUpperCase() === id);
-  const src = o || h;
-  if (!src) return `❌ Order \`${id}\` tidak ditemukan.`;
-  const status = o ? (o.manual?.status || o.status || 'PENDING') : (h.status || '-');
-  return `🔎 *DETAIL ORDER*\n\n> ID: \`${id}\`\n> Status: ${status}\n> Produk: ${src.productLabel || '-'}\n> Nominal: ${rp(src.amount)}\n` +
-    `> Buyer: ${src.username ? '@' + src.username : src.userId || '-'}\n> Dibuat: ${wibTime(src.createdAt || Date.now())}` +
-    (h?.approvedBy ? `\n> Di-ACC oleh: ${h.approvedBy}` : '') + (h?.rejectReason ? `\n> Alasan tolak: ${h.rejectReason}` : '');
-}
-
-const WA_PREF_FILE = path.join('database', 'manualpay_wa_pref.json');
-const waPref = () => ({ autoLaporan: false, lastLaporan: '', ...readJson(WA_PREF_FILE, {}) });
-const saveWaPref = (patch) => writeJson(WA_PREF_FILE, { ...waPref(), ...patch });
-
-function findProofFile(id) {
-  try {
-    const f = fs.readdirSync(MANUALPAY.PROOF_DIR).find(x => x.toUpperCase().startsWith(`${id}.`));
-    return f ? path.join(MANUALPAY.PROOF_DIR, f) : null;
-  } catch { return null; }
-}
-
-const histTime = (x) => x.approvedAt || x.updatedAt || x.createdAt || 0;
-const buyerName = (x) => (x.username ? '@' + x.username : String(x.userId || '-'));
-
-function dailyRevenue(n) {
-  const days = [];
-  for (let i = n - 1; i >= 0; i--) days.push({ key: wibDay(Date.now() - i * 86400000), total: 0, count: 0 });
-  for (const x of D.getHistoryEntries()) {
-    if (x.status !== 'PAID') continue;
-    const d = days.find(v => v.key === wibDay(histTime(x)));
-    if (d) { d.total += Number(x.amount || 0); d.count++; }
-  }
-  return days;
-}
-
-/** Grafik batang pemasukan harian (tanpa teks di gambar supaya aman di server tanpa font; angka ada di caption). */
-async function revenueChartPng(days) {
-  const sharp = (await import('sharp')).default;
-  const W = 900, H = 420, L = 40, R = 40, T = 40, B = 40;
-  const max = Math.max(1, ...days.map(d => d.total));
-  const bw = (W - L - R) / days.length;
-  let g = '';
-  for (let i = 0; i <= 4; i++) { const y = T + ((H - T - B) * i) / 4; g += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="#1e293b" stroke-width="1"/>`; }
-  days.forEach((d, i) => {
-    const h = Math.max(3, ((H - T - B) * d.total) / max);
-    const x = L + i * bw + bw * 0.15, w = bw * 0.7, y = H - B - h;
-    const color = i === days.length - 1 ? '#22c55e' : d.total ? '#3b82f6' : '#334155';
-    g += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="6" fill="${color}"/>`;
-  });
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" rx="18" fill="#0f172a"/>${g}</svg>`;
-  return sharp(Buffer.from(svg)).png().toBuffer();
-}
-
-async function buildBackupZip() {
-  const { default: archiver } = await import('archiver');
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    const ar = archiver('zip', { zlib: { level: 9 } });
-    ar.on('data', c => chunks.push(c));
-    ar.on('end', () => resolve(Buffer.concat(chunks)));
-    ar.on('error', reject);
-    for (const f of fs.readdirSync('database')) if (f.endsWith('.json')) ar.file(path.join('database', f), { name: `database/${f}` });
-    ar.finalize();
-  });
-}
-
-function waTop(n) {
-  const k = Math.max(1, Math.min(15, parseInt(n, 10) || 5));
-  const m = new Map();
-  for (const x of D.getHistoryEntries()) {
-    if (x.status !== 'PAID') continue;
-    const key = buyerName(x), cur = m.get(key) || { n: 0, sum: 0 };
-    cur.n++; cur.sum += Number(x.amount || 0); m.set(key, cur);
-  }
-  const rows = [...m.entries()].sort((a, b) => b[1].sum - a[1].sum).slice(0, k);
-  if (!rows.length) return 'Belum ada transaksi berhasil.';
-  return `🏆 *TOP ${rows.length} PEMBELI*\n\n` + rows.map(([name, v], i) => `${i + 1}. ${name}\n   ${v.n}x beli · ${rp(v.sum)}`).join('\n');
-}
-
-function waCari(q) {
-  const kw = String(q || '').trim().toLowerCase();
-  if (!kw) return 'ℹ️ Format: *cari kata* (ID order, username, user ID, atau nama produk)';
-  const hits = D.getHistoryEntries().filter(x => `${x.orderId} ${x.username || ''} ${x.userId || ''} ${x.productLabel || ''}`.toLowerCase().includes(kw))
-    .sort((a, b) => histTime(b) - histTime(a)).slice(0, 10);
-  if (!hits.length) return `Tidak ada hasil untuk "${q}".`;
-  return `🔍 *HASIL "${q}"* (${hits.length})\n\n` + hits.map(x => `> \`${x.orderId}\` ${x.status || '-'}\n   ${x.productLabel || '-'} · ${rp(x.amount)} · ${buyerName(x)}`).join('\n');
-}
-
-let waSchedulerTimer = null;
-/** Laporan harian otomatis ke WA owner jam 21.00 WIB (kalau diaktifkan dengan "laporan on"). */
-function startWaScheduler() {
-  if (waSchedulerTimer) return;
-  waSchedulerTimer = setInterval(async () => {
-    try {
-      const pref = waPref();
-      if (!pref.autoLaporan || !pay || pay.status !== 'connected') return;
-      const hm = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
-      const today = wibDay(Date.now());
-      if (hm < '21:00' || pref.lastLaporan === today) return;
-      saveWaPref({ lastLaporan: today });
-      for (const n of ownerNumbers()) await pay.sock.sendMessage(toJid(n), { text: `🌙 *LAPORAN HARIAN*\n\n${waStats('hari')}` });
-    } catch (e) { console.error('[manualpay] laporan otomatis gagal:', e?.message || e); }
-  }, 60000);
-  waSchedulerTimer.unref?.();
-}
-
-/** Return true kalau perintah dikenali dan sudah dibalas. ctx = { sock, chat, msg, by, sendOptions } */
-async function waExtraCommand(kw, rest, say, ctx = {}) {
-  const idOf = (r) => (String(r || '').match(ORDER_ID_RE)?.[0] || '').toUpperCase();
-  switch (kw) {
-    case 'menu': case 'help': case 'bantuan': await say(waMenu()); return true;
-    case 'ping': { const t0 = Date.now(); await say(`🏓 Pong! Bot aktif ${durLabel((Date.now() - WA_BOOT_AT) / 1000)} (${Date.now() - t0} ms)`); return true; }
-    case 'status': await say(waStatus()); return true;
-    case 'stat': case 'statistik': await say(waStats(rest)); return true;
-    case 'riwayat': case 'history': await say(waRiwayat(rest)); return true;
-    case 'cek': await say(waCekOrder(rest)); return true;
-    case 'cari': await say(waCari(rest)); return true;
-    case 'top': await say(waTop(rest)); return true;
-    case 'fwcek': await say('⏳ Mengecek tujuan forward...'); await say((await checkForwardTargets()).join('\n')); return true;
-    case 'fwtes': await say('⏳ Mengirim tes ke tujuan forward...'); await say('*TES FORWARD*\n' + (await sendForwardTest()).join('\n')); return true;
-
-    case 'bukti': {
-      const id = idOf(rest);
-      if (!id) { await say('ℹ️ Format: *bukti ORDERID*'); return true; }
-      const file = findProofFile(id);
-      if (!file) { await say(`❌ Bukti \`${id}\` tidak ditemukan (bukti dihapus otomatis setelah ${MANUALPAY.PROOF_KEEP_DAYS} hari).`); return true; }
-      await ctx.sock.sendMessage(ctx.chat, { image: fs.readFileSync(file), caption: `🧾 Bukti transfer \`${id}\`` }, ctx.sendOptions);
-      return true;
-    }
-
-    case 'grafik': case 'chart': {
-      const n = Math.max(3, Math.min(30, parseInt(rest, 10) || 7));
-      const days = dailyRevenue(n);
-      const total = days.reduce((a, d) => a + d.total, 0);
-      const lines = days.map(d => `${d.key.slice(5)}  ${rp(d.total)} (${d.count}x)`).join('\n');
-      const caption = `📈 *PEMASUKAN ${n} HARI*\n\n${lines}\n\n💰 Total: *${rp(total)}*`;
-      try {
-        const png = await revenueChartPng(days);
-        await ctx.sock.sendMessage(ctx.chat, { image: png, caption }, ctx.sendOptions);
-      } catch (e) { console.error('[manualpay] grafik gagal:', e?.message || e); await say(caption); }
-      return true;
-    }
-
-    case 'backup': {
-      await say('⏳ Menyiapkan backup database...');
-      const buf = await buildBackupZip();
-      if (buf.length > 90 * 1024 * 1024) { await say('❌ Backup terlalu besar untuk dikirim lewat WhatsApp.'); return true; }
-      const stamp = wibDay(Date.now());
-      await ctx.sock.sendMessage(ctx.chat, { document: buf, fileName: `backup-database-${stamp}.zip`, mimetype: 'application/zip', caption: `💾 Backup database ${stamp} (${(buf.length / 1048576).toFixed(2)} MB)` }, ctx.sendOptions);
-      return true;
-    }
-
-    case 'laporan': {
-      const a = String(rest || '').trim().toLowerCase();
-      if (a === 'on' || a === 'aktif') { saveWaPref({ autoLaporan: true }); await say('✅ Laporan harian otomatis *aktif*. Dikirim tiap hari sekitar 21.00 WIB.'); }
-      else if (a === 'off' || a === 'mati') { saveWaPref({ autoLaporan: false }); await say('✅ Laporan harian otomatis *dimatikan*.'); }
-      else if (a === 'sekarang' || a === 'now') await say(`🌙 *LAPORAN*\n\n${waStats('hari')}`);
-      else await say(`ℹ️ Laporan otomatis: *${waPref().autoLaporan ? 'aktif' : 'nonaktif'}*\nPakai: *laporan on*, *laporan off*, atau *laporan sekarang*`);
-      return true;
-    }
-
-    case 'accsemua': {
-      const waiting = Object.entries(D.getOrders()).filter(([, o]) => isManualOrder(o) && o.manual?.status === 'waiting_confirm').map(([id]) => id);
-      if (!waiting.length) { await say('✅ Tidak ada order yang menunggu ACC.'); return true; }
-      if (!/^(ya|yes|konfirmasi)$/i.test(String(rest || '').trim())) {
-        await say(`⚠️ *${waiting.length} order* menunggu ACC:\n${waiting.slice(0, 15).map(id => `> \`${id}\``).join('\n')}\n\nPeriksa buktinya dulu (*bukti ORDERID*). Kalau yakin semua valid, ketik *accsemua ya*.`);
-        return true;
-      }
-      let ok = 0; const fail = [];
-      for (const id of waiting) {
-        try { const r = await manualApprove(id, ctx.by || 'WA:owner'); if (r.ok) ok++; else fail.push(`${id} (${r.error || '?'})`); }
-        catch (e) { fail.push(`${id} (error)`); }
-        await new Promise(r => setTimeout(r, 800));
-      }
-      await say(`✅ ACC massal selesai: *${ok}* berhasil${fail.length ? `, ${fail.length} gagal:\n${fail.map(f => `> ${f}`).join('\n')}` : ''}`);
-      return true;
-    }
-
-    case 'fwulang': {
-      const id = idOf(rest);
-      if (!id) { await say('ℹ️ Format: *fwulang ORDERID*'); return true; }
-      if (!fwEnabled()) { await say('ℹ️ Forward belum aktif (isi MANUALPAY_FORWARD_TARGETS di config.js).'); return true; }
-      const live = D.getOrders()[id];
-      const h = D.getHistoryEntries().find(x => String(x?.orderId || '').toUpperCase() === id);
-      const src = live || h;
-      if (!src) { await say(`❌ Order \`${id}\` tidak ditemukan.`); return true; }
-      if (h && h.status !== 'PAID') { await say(`⚠️ Order \`${id}\` berstatus ${h.status}, hanya order PAID yang bisa di-forward.`); return true; }
-      const st = readForwardState(); delete st.done[id]; st.queue = st.queue.filter(q => q.orderId !== id); writeForwardState(st);
-      queueForward(id, { ...src, manual: { proofFile: live?.manual?.proofFile || findProofFile(id) } });
-      await flushForwards();
-      await say(`📤 Forward ulang \`${id}\` diproses. Cek tujuan atau ketik *fwcek* untuk antrean.`);
-      return true;
-    }
-    default: return false;
-  }
+function autoReadCommand(arg) {
+  const a = String(arg || '').trim().toLowerCase();
+  if (a === 'on' || a === 'aktif') writeJson(AUTOREAD_FILE, { on: true });
+  else if (a === 'off' || a === 'mati') writeJson(AUTOREAD_FILE, { on: false });
+  else return `Auto read: ${autoReadOn() ? 'AKTIF' : 'MATI'}\nPakai: autoread on / autoread off`;
+  return autoReadOn()
+    ? '✅ Auto read AKTIF. Pesan owner otomatis ditandai dibaca.'
+    : '✅ Auto read MATI. Pesan owner tidak ditandai dibaca, tapi perintah tetap diproses.';
 }
 
 async function onWaMessage(sock, msg, upsertType = 'unknown') {
@@ -1374,8 +1141,8 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
     console.warn(`[manualpay] pesan diabaikan: ownerMatch=false, replyMapMatch=${Boolean(repliedOrderId)}, quotedOrderPresent=${Boolean(quotedOrderId)}, lidPresent=${rawJids.some(j => j.endsWith('@lid'))}, remoteAltPresent=${Boolean(msg.key?.remoteJidAlt)}, type=${upsertType}`);
     return;
   }
-  // Auto read HANYA untuk pesan owner. Pesan orang lain dibiarkan belum dibaca.
-  if (CFG.MANUALPAY_AUTOREAD !== false) {
+  // Auto read HANYA untuk pesan owner, dan bisa dimatikan lewat "autoread off"
+  if (autoReadOn()) {
     try { await sock.readMessages([msg.key]); } catch {}
   }
   // Balas ke nomor HP owner kalau chat masih berupa LID (paling kompatibel di semua versi Baileys)
@@ -1390,6 +1157,9 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
     catch (e) { console.error('[manualpay] gagal mengirim respons ke owner:', e?.message || e); }
   };
 
+  const arCmd = !buttonId && String(text || '').trim().match(/^[.!/#]?auto\s*read(?:\s+(\S+))?$/i);
+  if (arCmd) return void say(autoReadCommand(arCmd[1]));
+
   console.log(`[manualpay] perintah owner terdeteksi: type=${upsertType}, button=${Boolean(buttonId)}, textPresent=${Boolean(text)}, replyMapMatch=${Boolean(repliedOrderId)}, quotedOrderPresent=${Boolean(quotedOrderId)}`);
 
   // Tes koneksi (/paywa tes): tombol "Tes OK" atau balasan "tes"
@@ -1401,23 +1171,6 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
       `<blockquote>✅ <b>TES KONEKSI LULUS</b>\nBot WA <code>+${D.esc(botNumber())}</code> bisa menerima pesan dari owner.</blockquote>`,
       { parse_mode: 'HTML' }).catch(() => {});
     return;
-  }
-
-  if (!buttonId) {
-    const ct = String(text || '').replace(/^[\s\p{Extended_Pictographic}\p{Emoji_Component}\uFE0F\u200D]+/u, '').trim();
-    const em = ct.match(/^[.!/#]?(menu|help|bantuan|ping|status|stat|statistik|riwayat|history|cek|cari|top|bukti|grafik|chart|backup|laporan|accsemua|fwulang|fwcek|fwtes)\b\s*([\s\S]*)$/i);
-    if (em) {
-      const react = (t) => sock.sendMessage(chat, { react: { text: t, key: msg.key } }).catch(() => {});
-      react('⏳');
-      try { sock.sendPresenceUpdate?.('composing', chat)?.catch?.(() => {}); } catch {}
-      try {
-        if (await waExtraCommand(em[1].toLowerCase(), em[2].trim(), say, { sock, chat, msg, by, sendOptions })) { react('✅'); return; }
-      } catch (e) {
-        console.error('[manualpay] command WA gagal:', e?.message || e);
-        react('❌');
-        return void say(`❌ Perintah gagal: ${String(e?.message || e).slice(0, 120)}`);
-      }
-    }
   }
 
   let action = null, orderId = null, reason = '';
@@ -1482,7 +1235,6 @@ async function onWaMessage(sock, msg, upsertType = 'unknown') {
 export function attachPaySocket(sock) {
   if (!sock?.ev?.on || wiredSockets.has(sock)) return;
   wiredSockets.add(sock);
-  startWaScheduler();
   try {
     sock.ev.on('contacts.upsert', (list) => { for (const c of list || []) learnContact(c); });
     sock.ev.on('contacts.update', (list) => { for (const c of list || []) learnContact(c); });
@@ -1561,14 +1313,17 @@ async function sendTestToOwner(chatId) {
   if (!pay || pay.status !== 'connected') return false;
   if (testPending?.timer) clearTimeout(testPending.timer);
   const text = `🧪 *TES KONEKSI WA PEMBAYARAN*\n\nTekan tombol di bawah, atau balas pesan ini dengan *tes*.\nKalau bot membalas, berarti bot bisa membaca pesanmu dan ACC lewat WhatsApp siap dipakai.`;
-  const interactiveButtons = [{ name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '✅ Tes OK', id: 'mp_test' }) }];
   let delivered = 0;
   for (const n of ownerNumbers()) {
     try {
-      try { await pay.sock.sendMessage(toJid(n), { text, footer: 'SCBIO Pembayaran Manual', interactiveButtons }); }
-      catch { await pay.sock.sendMessage(toJid(n), { text }); }
+      await sendNativeQuickReplies(pay.sock, toJid(n), {
+        title: 'Tes koneksi WhatsApp',
+        body: text,
+        footer: 'SCBIO Pembayaran Manual',
+        buttons: [{ label: '✅ Tes OK', id: 'mp_test' }],
+      });
       delivered++;
-    } catch (e) { console.error(`[manualpay] gagal kirim tes ke ${n}:`, e?.message || e); }
+    } catch (e) { console.error(`[manualpay] gagal kirim tes bertombol ke ${n}:`, e?.message || e); }
   }
   if (!delivered) return false;
   const timer = setTimeout(() => {
@@ -1606,8 +1361,8 @@ function stopPayWA(wipe = false) {
   if (wipe) { try { fs.rmSync(payWaSessionDir(), { recursive: true, force: true }); } catch {} }
 }
 
-// Library WhatsApp untuk socket pembayaran. Urutan SAMA dengan bot utama (index.js importBaileys):
-// MANUALPAY_BAILEYS_MODULE di config.js (kalau diisi), lalu @whiskeysockets/baileys (fork Sakata), lalu baileys-pay.
+// Library WhatsApp untuk socket pembayaran. Urutan: MANUALPAY_BAILEYS_MODULE di config.js (kalau diisi),
+// lalu "baileys-pay" (alias ourin-baileys, library yang sama dengan RimuruMD), lalu library bawaan bot.
 // Socket ini harus MEMBACA pesan owner, sedangkan sender cekbio cuma mengirim, jadi library-nya dipisah.
 let baileysLib = null;
 async function loadBaileys() {
@@ -1617,15 +1372,11 @@ async function loadBaileys() {
   for (const name of names) {
     try {
       const mod = await import(name);
-      let version = '?', pkg = {};
-      try { pkg = createRequire(import.meta.url)(`${name}/package.json`); }
-      catch { try { pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'node_modules', name, 'package.json'), 'utf8')); } catch {} }
-      version = pkg.version || '?';
-      const src = String(pkg._resolved || pkg.repository?.url || pkg.repository || pkg.homepage || '').replace(/^git\+/, '');
-      const sakata = /sakata/i.test(`${src} ${pkg.name || ''} ${pkg.description || ''}`);
-      const realName = pkg.name && pkg.name !== name ? pkg.name : '';
-      baileysLib = { mod, name, version, src, sakata, realName };
-      console.log(`[manualpay] library WhatsApp: ${name}@${version}${realName ? ` (${realName})` : ''}${sakata ? ' (Sakata)' : ''}${src ? ' ' + src : ''}`);
+      let version = '?';
+      try { version = createRequire(import.meta.url)(`${name}/package.json`).version; }
+      catch { try { version = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'node_modules', name, 'package.json'), 'utf8')).version; } catch {} }
+      baileysLib = { mod, name, version };
+      console.log(`[manualpay] library WhatsApp: ${name}@${version}`);
       return baileysLib;
     } catch (e) { lastErr = e; }
   }
@@ -1644,17 +1395,16 @@ async function connectPayWA(notifyChatId = null) {
   const number = botNumber();
   const { state, saveCreds } = await useMultiFileAuthState(payWaSessionDir());
   let version;
-  // Sama dengan bot utama (Sakata): versi bawaan library dulu, cadangan WA Web terbaru
-  try { ({ version } = await fetchLatestBaileysVersion()); }
-  catch { try { const w = await baileys.fetchLatestWaWebVersion?.(); if (w?.version) version = w.version; } catch {} }
+  try { ({ version } = await baileys.fetchLatestWaWebVersion({ timeout: 10000 })); }
+  catch { try { ({ version } = await fetchLatestBaileysVersion()); } catch {} }
 
   const sock = makeWASocket({
     ...(version ? { version } : {}),
     auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, D.BAILEYS_LOG) },
     logger: payLog,
     printQRInTerminal: false,
-    browser: ['Ubuntu', 'Chrome', '20.0.04'],
-    // Setelan sama dengan bot utama dan sender cekbio (Sakata)
+    browser: ['Ubuntu', 'Chrome', '22.04.4'],
+    // Setelan sama dengan RimuruMD dan sender cekbio (yang terbukti jalan)
     syncFullHistory: false,
     markOnlineOnConnect: false,
     generateHighQualityLinkPreview: false,
@@ -1778,11 +1528,11 @@ function payStatusText() {
   const warn = linked && linked !== botNumber() ? `\n⚠️ Nomor yang tertaut (<code>+${D.esc(linked)}</code>) beda dari nomor aktif. Ketik /paywa nomor ${D.esc(botNumber())} untuk menyambung ulang.` : '';
   return `<blockquote>💳 <b>WA PEMBAYARAN</b>\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n` +
     `Status  : ${st}\n📱 Bot WA : <code>+${D.esc(linked || botNumber())}</code>${warn}\n` +
-    `📚 Library : <code>${D.esc(libLabel())}</code>\n` +
+    `📚 Library : <code>${D.esc(baileysLib ? `${baileysLib.name}@${baileysLib.version}` : 'belum dimuat')}</code>\n` +
     `👤 Owner  : ${ownerNumbers().map(n => `<code>+${D.esc(n)}</code>`).join(', ')}\n` +
     `🧾 Menunggu ACC : <b>${waiting}</b>\n` +
     `📤 Forward bukti : ${fwEnabled() ? `${fwTargets().length} tujuan${fwStatusOn() ? ' + Status' : ''}` : 'nonaktif (atur di config.js)'}\n\n` +
-    `/paywa forward : cek tujuan forward\n/paywa fwtes : tes kirim ke tujuan\n/paywa nomor 628xxx : ganti nomor bot\n/paywa tes : tes bot bisa baca pesan owner\n/paywa fixsession : reset enkripsi\n/paywa reset : hapus sesi dan pairing ulang</blockquote>`;
+    `/paywa forward : cek tujuan forward\n/paywa fwtes : tes kirim ke tujuan\n/paywa autoread on|off : tandai pesan owner dibaca\n/paywa nomor 628xxx : ganti nomor bot\n/paywa tes : tes bot bisa baca pesan owner\n/paywa fixsession : reset enkripsi\n/paywa reset : hapus sesi dan pairing ulang</blockquote>`;
 }
 
 // ───────────────────────── ganti QRIS lewat Telegram ─────────────────────────
@@ -1915,6 +1665,9 @@ export function initManualPay(deps) {
         return ctx.reply(`<blockquote>ℹ️ Nomor <code>+${D.esc(num)}</code> sudah aktif dan tersambung.</blockquote>`, { parse_mode: 'HTML' });
       }
       return switchBotNumber(num, ctx.chat.id);
+    }
+    if (/^auto\s*read(\s|$)/.test(arg)) {
+      return ctx.reply(`<blockquote>${D.esc(autoReadCommand(arg.replace(/^auto\s*read/, '')))}</blockquote>`, { parse_mode: 'HTML' });
     }
     if (arg === 'forward' || arg === 'fw') {
       const lines = await checkForwardTargets();
