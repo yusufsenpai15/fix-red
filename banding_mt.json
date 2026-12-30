@@ -1,22 +1,22 @@
 {
   "id": {
-    "judul": "Banding: Login tidak tersedia",
-    "teks": "Halo tim WhatsApp,\n\nSaya mohon bantuan terkait error \"Login tidak tersedia\" di nomor saya. Error ini muncul terus saat mencoba login.\n\nNomor: [nomor]\nNegara: [negara]\nPerangkat: [perangkat]\nWaktu pertama error: [tanggal jam]\n\nMohon ditinjau dan dibuka kembali aksesnya. Terima kasih."
+    "judul": "Login tidak tersedia saat ini - {{nomor}}",
+    "teks": "Halo Tim WhatsApp,\n\nNomor [nomor] ([negara]) tidak bisa masuk. Yang muncul: \"Login tidak tersedia saat ini\".\n\nMohon tinjau pembatasan pada nomor ini. Jika ada verifikasi kepemilikan yang diperlukan, saya siap mengikutinya. Jika ada pelanggaran, tolong jelaskan agar tidak saya ulangi.\n\nTerima kasih."
   },
   "en": {
-    "judul": "Appeal: Login unavailable",
-    "teks": "Hello WhatsApp Team,\n\nI need help with the \"Login unavailable\" error on my number. It keeps appearing whenever I try to log in.\n\nNumber: [number]\nCountry: [country]\nDevice: [device]\nFirst error: [date time]\n\nPlease review and restore my access. Thank you."
+    "judul": "Login not available right now - {{nomor}}",
+    "teks": "Hello WhatsApp Support,\n\nMy number [nomor] ([negara]) cannot log in. The app shows \"Login not available right now\".\n\nPlease review the restriction on this number. I am ready to complete any ownership verification. If something broke your terms, please tell me so I do not repeat it.\n\nThank you."
   },
   "es": {
-    "judul": "Apelación: Inicio de sesión no disponible",
-    "teks": "Hola equipo de WhatsApp,\n\nNecesito ayuda con el error \"Inicio de sesión no disponible\" en mi número. Aparece cada vez que intento iniciar sesión.\n\nNúmero: [número]\nPaís: [país]\nDispositivo: [dispositivo]\nPrimer error: [fecha hora]\n\nPor favor, revisen mi caso y restablezcan el acceso. Gracias."
+    "judul": "Inicio de sesión no disponible - {{nomor}}",
+    "teks": "Hola, equipo de WhatsApp:\n\nMi número [nomor] ([negara]) no puede iniciar sesión. La aplicación muestra \"Login not available right now\".\n\nPor favor, revisen la restricción de este número. Puedo completar cualquier verificación de titularidad. Si incumplí alguna condición, indíquenmelo para no repetirlo.\n\nGracias."
   },
   "pt": {
-    "judul": "Recurso: Login indisponível",
-    "teks": "Olá equipe do WhatsApp,\n\nPreciso de ajuda com o erro \"Login indisponível\" no meu número. Ele aparece sempre que tento entrar.\n\nNúmero: [número]\nPaís: [país]\nDispositivo: [dispositivo]\nPrimeiro erro: [data hora]\n\nPor favor, analisem e restaurem meu acesso. Obrigado."
+    "judul": "Login não disponível - {{nomor}}",
+    "teks": "Olá, equipe do WhatsApp,\n\nMeu número [nomor] ([negara]) não consegue entrar. O aplicativo mostra \"Login not available right now\".\n\nPeço que analisem a restrição deste número. Posso fazer qualquer verificação de titularidade. Se violei algum termo, me avisem para que eu não repita.\n\nAgradeço a ajuda."
   },
   "ar": {
-    "judul": "استئناف: تسجيل الدخول غير متاح",
-    "teks": "مرحباً فريق واتساب،\n\nأحتاج مساعدة بخصوص رسالة الخطأ \"تسجيل الدخول غير متاح\" على رقمي. تظهر الرسالة في كل مرة أحاول فيها تسجيل الدخول.\n\nالرقم: [الرقم]\nالدولة: [الدولة]\nالجهاز: [الجهاز]\nأول ظهور للخطأ: [التاريخ والوقت]\n\nأرجو مراجعة حسابي وإعادة فتح الوصول. شكراً لكم."
+    "judul": "تسجيل الدخول غير متاح - {{nomor}}",
+    "teks": "مرحباً فريق واتساب،\n\nرقمي [nomor] ([negara]) لا يستطيع تسجيل الدخول، ويعرض التطبيق رسالة \"Login not available right now\".\n\nأرجو مراجعة القيد على هذا الرقم. أنا مستعد لأي تحقق من ملكية الرقم، وإذا كنت قد خالفت الشروط فأرجو إبلاغي حتى لا أكرر ذلك.\n\nشكراً لكم."
   }
 }

@@ -5467,7 +5467,7 @@ async function doFixNomorImpl(ctx, uid, username, chatId, nomor, fixCmdMsgId, op
       try {
         await Promise.race([
           transporter.sendMail({
-            from: `"WhatsApp Support" <${candidate.user}>`,
+            from: candidate.user,
             to: FIX_TARGET_EMAIL,
             subject: tplRender(tpl.subject, nomor),
             text: emailBody,

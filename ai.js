@@ -8,16 +8,8 @@ import axios from 'axios';
 export function analyzeEmailReply(body) {
   const lower = (body || '').toLowerCase();
 
-  const successSignals = [
-    'please contact us in our app',
-    'contact us in our app',
-    'enables us to collect information',
-    'understand and resolve your issue',
-    'email_button',
-    'contact us',
-    'wa.me/support',
-    'contact us from the app',
-  ];
+  // Balasan otomatis/survei bukan tanda nomor pulih, jadi tidak ada yang dianggap "success".
+  const successSignals = [];
 
   const errorSignals = [
     'thanks for contacting us',

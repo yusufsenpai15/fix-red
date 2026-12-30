@@ -31,7 +31,7 @@
     "fix_credits": 0
   },
   "5351189848": {
-    "fix_expires": null,
+    "fix_expires": 1798971660097,
     "fix_permanent": true
   },
   "8001032121": {
@@ -100,7 +100,7 @@
     "fix_expires": null
   },
   "7957776482": {
-    "fix_credits": 32,
+    "fix_credits": 17,
     "fix_expires": 1798376779644,
     "saldo": 1300
   },
@@ -177,13 +177,14 @@
     "fix_expires": 1798531233335
   },
   "6194448843": {
-    "fix_expires": 1798533544337
+    "fix_expires": 1798680751340
   },
   "6588281431": {
     "fix_expires": 1801404383784
   },
   "7483370401": {
-    "fix_expires": 1798553817937
+    "fix_expires": 1798553817937,
+    "fix_credits": 1
   },
   "8095375475": {
     "fix_permanent": true,

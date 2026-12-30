@@ -3,37 +3,37 @@
   "fix": {
     "1": {
       "label": "🇸🇦 العربية",
-      "subject": "استئناف: تسجيل الدخول غير متاح",
-      "body": "مرحباً فريق واتساب،\n\nأحتاج مساعدة بخصوص رسالة الخطأ \"تسجيل الدخول غير متاح\" على رقمي. تظهر الرسالة في كل مرة أحاول فيها تسجيل الدخول.\n\nالرقم: {{nomor}}\nالدولة: {{negara}}\nأول ظهور للخطأ: {{waktu}}\n\nأرجو مراجعة حسابي وإعادة فتح الوصول. شكراً لكم.",
-      "updatedAt": 1798371965926,
+      "subject": "تسجيل الدخول غير متاح - {{nomor}}",
+      "body": "مرحباً فريق واتساب،\n\nرقمي {{nomor}} ({{negara}}) لا يستطيع تسجيل الدخول، ويعرض التطبيق رسالة \"Login not available right now\".\n\nأرجو مراجعة القيد على هذا الرقم. أنا مستعد لأي تحقق من ملكية الرقم، وإذا كنت قد خالفت الشروط فأرجو إبلاغي حتى لا أكرر ذلك.\n\nشكراً لكم.",
+      "updatedAt": 1798597232943,
       "updatedBy": "auto"
     },
     "2": {
       "label": "🇮🇩 Indonesia",
-      "subject": "Banding: Login tidak tersedia",
-      "body": "Halo tim WhatsApp,\n\nSaya mohon bantuan terkait error \"Login tidak tersedia\" di nomor saya. Error ini muncul terus saat mencoba login.\n\nNomor: {{nomor}}\nNegara: {{negara}}\nWaktu pertama error: {{waktu}}\n\nMohon ditinjau dan dibuka kembali aksesnya. Terima kasih.",
-      "updatedAt": 1798371965926,
+      "subject": "Login tidak tersedia saat ini - {{nomor}}",
+      "body": "Halo Tim WhatsApp,\n\nNomor {{nomor}} ({{negara}}) tidak bisa masuk. Yang muncul: \"Login tidak tersedia saat ini\".\n\nMohon tinjau pembatasan pada nomor ini. Jika ada verifikasi kepemilikan yang diperlukan, saya siap mengikutinya. Jika ada pelanggaran, tolong jelaskan agar tidak saya ulangi.\n\nTerima kasih.",
+      "updatedAt": 1798597232943,
       "updatedBy": "auto"
     },
     "3": {
       "label": "🇬🇧 English",
-      "subject": "Appeal: Login unavailable",
-      "body": "Hello WhatsApp Team,\n\nI need help with the \"Login unavailable\" error on my number. It keeps appearing whenever I try to log in.\n\nNumber: {{nomor}}\nCountry: {{negara}}\nFirst error: {{waktu}}\n\nPlease review and restore my access. Thank you.",
-      "updatedAt": 1798371965926,
+      "subject": "Login not available right now - {{nomor}}",
+      "body": "Hello WhatsApp Support,\n\nMy number {{nomor}} ({{negara}}) cannot log in. The app shows \"Login not available right now\".\n\nPlease review the restriction on this number. I am ready to complete any ownership verification. If something broke your terms, please tell me so I do not repeat it.\n\nThank you.",
+      "updatedAt": 1798597232943,
       "updatedBy": "auto"
     },
     "4": {
       "label": "🇪🇸 Español",
-      "subject": "Apelación: Inicio de sesión no disponible",
-      "body": "Hola equipo de WhatsApp,\n\nNecesito ayuda con el error \"Inicio de sesión no disponible\" en mi número. Aparece cada vez que intento iniciar sesión.\n\nNúmero: {{nomor}}\nPaís: {{negara}}\nPrimer error: {{waktu}}\n\nPor favor, revisen mi caso y restablezcan el acceso. Gracias.",
-      "updatedAt": 1798371965926,
+      "subject": "Inicio de sesión no disponible - {{nomor}}",
+      "body": "Hola, equipo de WhatsApp:\n\nMi número {{nomor}} ({{negara}}) no puede iniciar sesión. La aplicación muestra \"Login not available right now\".\n\nPor favor, revisen la restricción de este número. Puedo completar cualquier verificación de titularidad. Si incumplí alguna condición, indíquenmelo para no repetirlo.\n\nGracias.",
+      "updatedAt": 1798597232943,
       "updatedBy": "auto"
     },
     "5": {
       "label": "🇵🇹 Português",
-      "subject": "Recurso: Login indisponível",
-      "body": "Olá equipe do WhatsApp,\n\nPreciso de ajuda com o erro \"Login indisponível\" no meu número. Ele aparece sempre que tento entrar.\n\nNúmero: {{nomor}}\nPaís: {{negara}}\nPrimeiro erro: {{waktu}}\n\nPor favor, analisem e restaurem meu acesso. Obrigado.",
-      "updatedAt": 1798371965926,
+      "subject": "Login não disponível - {{nomor}}",
+      "body": "Olá, equipe do WhatsApp,\n\nMeu número {{nomor}} ({{negara}}) não consegue entrar. O aplicativo mostra \"Login not available right now\".\n\nPeço que analisem a restrição deste número. Posso fazer qualquer verificação de titularidade. Se violei algum termo, me avisem para que eu não repita.\n\nAgradeço a ajuda.",
+      "updatedAt": 1798597232943,
       "updatedBy": "auto"
     }
   }
