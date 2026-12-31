@@ -2,38 +2,38 @@
   "__v": 2,
   "fix": {
     "1": {
-      "label": "🇸🇦 العربية",
-      "subject": "تسجيل الدخول غير متاح - {{nomor}}",
-      "body": "مرحباً فريق واتساب،\n\nرقمي {{nomor}} ({{negara}}) لا يستطيع تسجيل الدخول، ويعرض التطبيق رسالة \"Login not available right now\".\n\nأرجو مراجعة القيد على هذا الرقم. أنا مستعد لأي تحقق من ملكية الرقم، وإذا كنت قد خالفت الشروط فأرجو إبلاغي حتى لا أكرر ذلك.\n\nشكراً لكم.",
-      "updatedAt": 1798597232943,
+      "label": "🇮🇩 Indonesia",
+      "subject": "Mohon Peninjauan: Tidak Bisa Login WhatsApp",
+      "body": "Halo Tim WhatsApp,\n\nSaya tidak bisa masuk ke akun WhatsApp saya. Setiap mencoba login muncul pesan \"Login tidak tersedia\", sehingga saya tidak bisa menerima maupun membalas pesan.\n\nNomor: {{nomor}}\nNegara: {{negara}}\nTanggal laporan: {{waktu}}\n\nNomor ini penting untuk komunikasi saya sehari-hari. Jika ada aktivitas di akun saya yang terdeteksi keliru oleh sistem, mohon dibantu tinjau secara manual. Saya bersedia mengikuti Ketentuan Layanan WhatsApp dan memberikan informasi tambahan bila diperlukan.\n\nMohon akses login saya dipulihkan, atau beri tahu langkah yang perlu saya lakukan. Terima kasih atas bantuannya.",
+      "updatedAt": 1798699912107,
       "updatedBy": "auto"
     },
     "2": {
-      "label": "🇮🇩 Indonesia",
-      "subject": "Login tidak tersedia saat ini - {{nomor}}",
-      "body": "Halo Tim WhatsApp,\n\nNomor {{nomor}} ({{negara}}) tidak bisa masuk. Yang muncul: \"Login tidak tersedia saat ini\".\n\nMohon tinjau pembatasan pada nomor ini. Jika ada verifikasi kepemilikan yang diperlukan, saya siap mengikutinya. Jika ada pelanggaran, tolong jelaskan agar tidak saya ulangi.\n\nTerima kasih.",
-      "updatedAt": 1798597232943,
+      "label": "🇬🇧 English",
+      "subject": "Review request: unable to log in to WhatsApp",
+      "body": "Hello WhatsApp Team,\n\nI can't access my WhatsApp account. Every time I try to log in I see \"Login not available\", so I can't receive or reply to any messages.\n\nNumber: {{nomor}}\nCountry: {{negara}}\nReport date: {{waktu}}\n\nThis number is important for my daily communication. If something on my account was flagged by mistake, please review it manually. I will follow the WhatsApp Terms of Service and can provide more information if needed.\n\nPlease restore my login, or tell me what I need to do. Thank you for your help.",
+      "updatedAt": 1798699912107,
       "updatedBy": "auto"
     },
     "3": {
-      "label": "🇬🇧 English",
-      "subject": "Login not available right now - {{nomor}}",
-      "body": "Hello WhatsApp Support,\n\nMy number {{nomor}} ({{negara}}) cannot log in. The app shows \"Login not available right now\".\n\nPlease review the restriction on this number. I am ready to complete any ownership verification. If something broke your terms, please tell me so I do not repeat it.\n\nThank you.",
-      "updatedAt": 1798597232943,
+      "label": "🇪🇸 Español",
+      "subject": "Solicitud de revisión: no puedo iniciar sesión en WhatsApp",
+      "body": "Hola equipo de WhatsApp:\n\nNo puedo acceder a mi cuenta de WhatsApp. Cada vez que intento iniciar sesión aparece \"Inicio de sesión no disponible\" y no puedo recibir ni responder mensajes.\n\nNúmero: {{nomor}}\nPaís: {{negara}}\nFecha del reporte: {{waktu}}\n\nEste número es importante para mi comunicación diaria. Si el sistema marcó algo en mi cuenta por error, les pido una revisión manual. Cumpliré las Condiciones del servicio de WhatsApp y puedo dar más información si hace falta.\n\nPor favor, restablezcan mi acceso o indíquenme qué debo hacer. Gracias por su ayuda.",
+      "updatedAt": 1798699912107,
       "updatedBy": "auto"
     },
     "4": {
-      "label": "🇪🇸 Español",
-      "subject": "Inicio de sesión no disponible - {{nomor}}",
-      "body": "Hola, equipo de WhatsApp:\n\nMi número {{nomor}} ({{negara}}) no puede iniciar sesión. La aplicación muestra \"Login not available right now\".\n\nPor favor, revisen la restricción de este número. Puedo completar cualquier verificación de titularidad. Si incumplí alguna condición, indíquenmelo para no repetirlo.\n\nGracias.",
-      "updatedAt": 1798597232943,
+      "label": "🇵🇹 Português",
+      "subject": "Pedido de análise: não consigo entrar no WhatsApp",
+      "body": "Olá equipe do WhatsApp,\n\nNão consigo acessar minha conta do WhatsApp. Sempre que tento entrar aparece \"Login indisponível\", e não consigo receber nem responder mensagens.\n\nNúmero: {{nomor}}\nPaís: {{negara}}\nData do relato: {{waktu}}\n\nEste número é importante para minha comunicação diária. Se algo na minha conta foi sinalizado por engano, peço uma análise manual. Vou seguir os Termos de Serviço do WhatsApp e posso enviar mais informações se necessário.\n\nPor favor, restaurem meu acesso ou me digam o que devo fazer. Obrigado pela ajuda.",
+      "updatedAt": 1798699912107,
       "updatedBy": "auto"
     },
     "5": {
-      "label": "🇵🇹 Português",
-      "subject": "Login não disponível - {{nomor}}",
-      "body": "Olá, equipe do WhatsApp,\n\nMeu número {{nomor}} ({{negara}}) não consegue entrar. O aplicativo mostra \"Login not available right now\".\n\nPeço que analisem a restrição deste número. Posso fazer qualquer verificação de titularidade. Se violei algum termo, me avisem para que eu não repita.\n\nAgradeço a ajuda.",
-      "updatedAt": 1798597232943,
+      "label": "🇸🇦 العربية",
+      "subject": "طلب مراجعة: لا أستطيع تسجيل الدخول إلى واتساب",
+      "body": "مرحباً فريق واتساب،\n\nلا أستطيع الوصول إلى حسابي في واتساب. كلما حاولت تسجيل الدخول تظهر رسالة \"تسجيل الدخول غير متاح\"، ولا يمكنني استقبال الرسائل أو الرد عليها.\n\nالرقم: {{nomor}}\nالدولة: {{negara}}\nتاريخ البلاغ: {{waktu}}\n\nهذا الرقم مهم لتواصلي اليومي. إذا كان النظام قد رصد شيئاً في حسابي عن طريق الخطأ، أرجو مراجعته يدوياً. سألتزم بشروط خدمة واتساب ويمكنني تقديم معلومات إضافية عند الحاجة.\n\nأرجو استعادة إمكانية الدخول أو إخباري بما يجب علي فعله. شكراً لمساعدتكم.",
+      "updatedAt": 1798699912107,
       "updatedBy": "auto"
     }
   }

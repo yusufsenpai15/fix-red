@@ -14,7 +14,7 @@ const CHANNEL_2_LINK = 'https://t.me/susupnew';
 
 // Channel 3🗿
 const CHANNEL_3_ID = -1004289153339;
-const CHANNEL_3_LINK ='https://t.me/diskusiFixRedSup';
+const CHANNEL_3_LINK ='https://t.me/GrupJB_Sps';
 
 const BOT_CREATOR = 'Susup Nina';
 const BOT_VERSION = '4';

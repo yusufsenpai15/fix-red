@@ -593,48 +593,22 @@ function buildOwnerCaption(id, o) {
   t += `🕐 Bukti masuk : ${fmtTime(m.proofAt || Date.now())}\n`;
   if (m.dupOf) t += `\n⚠️ *Foto bukti ini sama persis dengan bukti order ${m.dupOf}.* Cek mutasi dulu sebelum ACC!\n`;
   t += `━━━━━━━━━━━━━━━━━━\n`;
-  t += `Pilih tombol ✅ ACC atau ❌ TOLAK pada pesan konfirmasi WhatsApp.`;
+  t += `Balas foto ini dengan *acc* atau *tolak alasan*,\n`;
+  t += `atau pakai tombol ACC dan TOLAK di pesan berikutnya.`;
   return t;
 }
 
 const ownerButtons = (orderId) => [
-  { label: '✅ ACC', id: `mp_acc:${orderId}` },
-  { label: '❌ TOLAK', id: `mp_rej:${orderId}` },
+  { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '✅ ACC', id: `mp_acc:${orderId}` }) },
+  { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '❌ TOLAK', id: `mp_rej:${orderId}` }) },
 ];
-
-// Selalu gunakan MessageBuilder bawaan fork Baileys yang terpasang.
-// Ini menghasilkan native-flow quick_reply yang dirender WhatsApp, bukan tombol legacy.
-async function sendNativeQuickReplies(sock, jid, { title, body, footer, buttons }) {
-  const loaded = await loadBaileys();
-  const mod = loaded?.mod || {};
-  const MB = mod.MB || mod.MessageBuilder;
-  const Button = MB?.Button || mod.Button;
-  if (typeof Button !== 'function') {
-    throw new Error('MessageBuilder Button tidak tersedia dari library Baileys yang aktif.');
-  }
-
-  let message = new Button(sock)
-    .setTitle(String(title || 'Konfirmasi'))
-    .setBody(String(body || 'Pilih tindakan.'))
-    .setFooter(String(footer || ''));
-  for (const item of buttons || []) {
-    message = message.addReply(String(item.label), String(item.id));
-  }
-  if (typeof message.send !== 'function') {
-    throw new Error('Builder quick_reply tidak memiliki method send().');
-  }
-  const sent = await message.send(jid);
-  if (!sent?.key?.id) {
-    throw new Error('Baileys tidak mengembalikan ID pesan tombol; status pengiriman tidak bisa dipastikan.');
-  }
-  return sent;
-}
 
 /**
  * Kirim permintaan ACC ke satu nomor owner dalam DUA pesan:
- *   1. foto bukti transfer + detail order
- *   2. native-flow quick_reply ACC / TOLAK dengan Order ID yang sama
- * Pemisahan ini menjaga lampiran foto dan tombol tetap kompatibel.
+ *   1. foto bukti transfer + detail order (pesan biasa, pasti tampil)
+ *   2. pesan tombol ACC / TOLAK yang me-reply foto itu
+ * Dipisah karena sebagian fork Baileys membuang gambar kalau digabung dengan tombol interaktif.
+ * Return daftar ID pesan yang berhasil terkirim (kosong kalau semuanya gagal).
  */
 async function sendOrderRequest(sock, jid, image, caption, orderId, ext, o) {
   const sentIds = [];
@@ -654,25 +628,20 @@ async function sendOrderRequest(sock, jid, image, caption, orderId, ext, o) {
     if (photoMsg?.key?.id) sentIds.push(photoMsg.key.id);
   }
 
-  const body = photoMsg
-    ? `💳 *KONFIRMASI PEMBAYARAN*
-🆔 Order : \`${orderId}\`
-💰 Nominal : *${rp(o.amount)}*
+  const text = photoMsg
+    ? `💳 *KONFIRMASI PEMBAYARAN*\n🆔 Order : \`${orderId}\`\n💰 Nominal : *${rp(o.amount)}*\n\nCek foto bukti di atas, lalu tekan tombol.\n_Tombol tidak muncul? Balas pesan ini dengan *acc* atau *tolak alasan*_`
+    : `${caption}\n\n⚠️ ${image ? 'Foto bukti gagal terkirim ke WhatsApp. Lihat buktinya di Telegram.' : 'File bukti tidak ditemukan di server.'}`;
+  const quoted = photoMsg ? { quoted: photoMsg } : undefined;
 
-Cek foto bukti yang dikirim sebelumnya, lalu pilih tindakan.`
-    : `${caption}
-
-⚠️ ${image ? 'Foto bukti gagal terkirim ke WhatsApp. Lihat buktinya di Telegram.' : 'File bukti tidak ditemukan di server.'}`;
-
-  // Jangan menurunkan pesan menjadi teks biasa saat builder gagal.
-  // Kegagalan tercatat dan order tetap bisa diproses dari tombol Telegram.
-  const btnMsg = await sendNativeQuickReplies(sock, jid, {
-    title: 'Konfirmasi pembayaran',
-    body,
-    footer: 'SCBIO Pembayaran Manual',
-    buttons: ownerButtons(orderId),
-  });
-  sentIds.push(btnMsg.key.id);
+  let btnMsg = null;
+  try {
+    btnMsg = await sock.sendMessage(jid, { text, footer: 'SCBIO Pembayaran Manual', interactiveButtons: ownerButtons(orderId) }, quoted);
+  } catch (e) {
+    console.error('[manualpay] kirim tombol gagal, fallback teks biasa:', e?.message || e);
+    try { btnMsg = await sock.sendMessage(jid, { text }, quoted); }
+    catch (e2) { console.error('[manualpay] kirim teks konfirmasi gagal:', e2?.message || e2); }
+  }
+  if (btnMsg?.key?.id) sentIds.push(btnMsg.key.id);
   return sentIds;
 }
 
@@ -1307,23 +1276,19 @@ async function switchBotNumber(newNumber, chatId) {
 
 // ── tes koneksi: bot kirim pesan + tombol ke WA owner, owner menekan / membalas, bot harus bisa membacanya ──
 let testPending = null; // { chatId, timer }
-let lastAutoTestAt = 0;
 
 async function sendTestToOwner(chatId) {
   if (!pay || pay.status !== 'connected') return false;
   if (testPending?.timer) clearTimeout(testPending.timer);
   const text = `🧪 *TES KONEKSI WA PEMBAYARAN*\n\nTekan tombol di bawah, atau balas pesan ini dengan *tes*.\nKalau bot membalas, berarti bot bisa membaca pesanmu dan ACC lewat WhatsApp siap dipakai.`;
+  const interactiveButtons = [{ name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '✅ Tes OK', id: 'mp_test' }) }];
   let delivered = 0;
   for (const n of ownerNumbers()) {
     try {
-      await sendNativeQuickReplies(pay.sock, toJid(n), {
-        title: 'Tes koneksi WhatsApp',
-        body: text,
-        footer: 'SCBIO Pembayaran Manual',
-        buttons: [{ label: '✅ Tes OK', id: 'mp_test' }],
-      });
+      try { await pay.sock.sendMessage(toJid(n), { text, footer: 'SCBIO Pembayaran Manual', interactiveButtons }); }
+      catch { await pay.sock.sendMessage(toJid(n), { text }); }
       delivered++;
-    } catch (e) { console.error(`[manualpay] gagal kirim tes bertombol ke ${n}:`, e?.message || e); }
+    } catch (e) { console.error(`[manualpay] gagal kirim tes ke ${n}:`, e?.message || e); }
   }
   if (!delivered) return false;
   const timer = setTimeout(() => {
@@ -1474,11 +1439,6 @@ async function connectPayWA(notifyChatId = null) {
       cleanStaleSessions(number);
       flushUnnotified().catch(() => {});
       flushForwards().catch(() => {});
-      // Habis pairing / ganti nomor (dijalankan owner lewat Telegram): langsung tes apakah bot bisa membaca pesan owner
-      if (notifyChatId && Date.now() - lastAutoTestAt > 10 * 60 * 1000) {
-        lastAutoTestAt = Date.now();
-        setTimeout(() => { sendTestToOwner(notifyChatId).catch(() => {}); }, 4000).unref?.();
-      }
     }
 
     if (connection === 'close') {
