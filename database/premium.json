@@ -100,7 +100,7 @@
     "fix_expires": null
   },
   "7957776482": {
-    "fix_credits": 15,
+    "fix_credits": 14,
     "fix_expires": 1798376779644,
     "saldo": 1300
   },
@@ -206,7 +206,7 @@
     "fix_expires": 1798718177569
   },
   "8069808633": {
-    "fix_credits": 2
+    "fix_credits": 1
   },
   "9164571871": {
     "fix_expires": 1798733642681
@@ -229,5 +229,12 @@
   },
   "8683188560": {
     "fix_expires": 1798874553766
+  },
+  "9231415666": {
+    "fix_permanent": true,
+    "fix_expires": null
+  },
+  "6925225063": {
+    "fix_expires": 1798941777614
   }
 }
